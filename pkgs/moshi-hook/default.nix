@@ -25,23 +25,23 @@
   fetchurl,
 }:
 let
-  version = "0.4.54";
+  version = "0.4.69";
   sources = {
     x86_64-linux = {
       asset = "moshi-hook_Linux_x86_64.tar.gz";
-      hash = "sha256-SxPdAppaMe4r3bl7uVY/KBLuwP8exzDpIp00xQ6PeLk=";
+      hash = "sha256-NUIM3dtCGVCGE4kRW9bBDsbjRwXUNYYP4/0q8So89SM=";
     };
     aarch64-linux = {
       asset = "moshi-hook_Linux_arm64.tar.gz";
-      hash = "sha256-sSkYsvIsmDhJTFPl/B3K2nXmbDcN57f5DTZSugJrmG0=";
+      hash = "sha256-is1L3py7XZG5aMhkjdhhsqGXuGRhVt0RFEG/AeDibek=";
     };
     aarch64-darwin = {
       asset = "moshi-hook-app_Darwin_arm64.tar.gz";
-      hash = "sha256-vELnwNxsE+tBXXPo7FkYObSkQsbKOAYQudA3svjm12Q=";
+      hash = "sha256-zAyxBljCrE8T5mskxpjvPcpJt0G3wRU+3N1tmyl2Ysc=";
     };
     x86_64-darwin = {
       asset = "moshi-hook-app_Darwin_x86_64.tar.gz";
-      hash = "sha256-imUhozHNcnNMvf7GpI2LTorpK8F2xp4mCMQNklUi5LU=";
+      hash = "sha256-UJroyxWV7Ze7NS7Pklk3kY1ptlhb/Erq+1xk72NUR6o=";
     };
   };
   system = stdenvNoCC.hostPlatform.system;
