@@ -4,7 +4,8 @@
 #   shared.yaml    sing-box VLESS credentials        gurinderu + thinkpad
 #   thinkpad.yaml  CI runner + Docker Hub tokens     gurinderu + thinkpad
 #   mac.yaml       SSH keys                          gurinderu only
-#   cloud-vm.yaml  Fluence mesh root CA              gurinderu + cloud-vm-1/2
+#   cloud-vm.yaml  mesh root CA, tailscale OAuth,    gurinderu + cloud-vm-1/2
+#                  Fluence cargo registry token
 {
   shared = ./shared.yaml;
   thinkpad = ./thinkpad.yaml;

@@ -91,12 +91,12 @@ generation that has it is running, call it from the new build:
 sops-nix with age, one file per recipient set (rules in `.sops.yaml`, the
 role-to-file map in `secrets/default.nix`):
 
-| File                    | Holds                                 | Recipients                        |
-| ----------------------- | ------------------------------------- | --------------------------------- |
-| `secrets/shared.yaml`   | sing-box VLESS (`sing_box_vless_N_*`) | gurinderu, thinkpad               |
-| `secrets/thinkpad.yaml` | `github_runner_token`, `dockerhub_*`  | gurinderu, thinkpad               |
-| `secrets/mac.yaml`      | SSH keys (`ssh_*`)                    | gurinderu                         |
-| `secrets/cloud-vm.yaml` | Fluence mesh root CA (`mesh_root_ca`) | gurinderu, cloud-vm-1, cloud-vm-2 |
+| File                    | Holds                                                              | Recipients                        |
+| ----------------------- | ------------------------------------------------------------------ | --------------------------------- |
+| `secrets/shared.yaml`   | sing-box VLESS (`sing_box_vless_N_*`)                              | gurinderu, thinkpad               |
+| `secrets/thinkpad.yaml` | `github_runner_token`, `dockerhub_*`                               | gurinderu, thinkpad               |
+| `secrets/mac.yaml`      | SSH keys (`ssh_*`)                                                 | gurinderu                         |
+| `secrets/cloud-vm.yaml` | mesh root CA, tailscale OAuth, cargo token (`cargo_fluence_token`) | gurinderu, cloud-vm-1, cloud-vm-2 |
 
 `gurinderu` (the Mac's key) is the admin key and can edit every file:
 `sops secrets/mac.yaml`. Put a new secret in the file whose recipients are
