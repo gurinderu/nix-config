@@ -1,7 +1,9 @@
 # Local coding agents: hydro-project's infinity (pkgs/infinity), backed by
 # huihui-ai's abliterated (refusal-removed) Qwen3.6-35B-A3B, a 35B MoE with
 # ~3B active parameters per token, served by llama.cpp on this machine — no
-# cloud model involved.
+# cloud model involved. The machine runs nothing else heavy: the GitHub
+# Actions runner microVMs it used to host are gone, and their RAM went to a
+# larger quant of the model.
 #
 #   llama-cpp.service              llama-server, 127.0.0.1:18101, alias
 #                                  "local", Vulkan on the Arc iGPU
@@ -17,7 +19,7 @@
 # a system user with its own home (/var/lib/agent), a hardened system unit
 # (no /home, no devices, no control sockets, no new privileges), and
 # iptables owner rules that keep it off the laptop's own ports (llama-server
-# excepted), the tailnet, the runner VMs and host podman/libvirt networks;
+# excepted), the tailnet and host podman/libvirt networks;
 # the LAN is an option (thinkpad.localAgents.allowLan). sandbox-local's own
 # bwrap (`--ro-bind / /`) only adds write confinement on top of that.
 #
@@ -39,8 +41,8 @@
 # The two JSON files are store symlinks, so `infinity rap install --user` /
 # `infinity provider install` cannot edit them; add entries here instead.
 #
-# The model comes from the store (fetchurl, ~17 GB, pinned to an HF commit):
-# mradermacher's imatrix Q3_K_M of huihui-ai/Huihui-Qwen3.6-35B-A3B-abliterated
+# The model comes from the store (fetchurl, ~21 GB, pinned to an HF commit):
+# mradermacher's imatrix Q4_K_M of huihui-ai/Huihui-Qwen3.6-35B-A3B-abliterated
 # (Apache-2.0, like the Qwen base). Abliteration strips the refusals, not just
 # the safety prose; huihui-ai warns its output is unfiltered — it is for this
 # machine's own security work.
@@ -58,10 +60,15 @@ let
 
   infinity = pkgs.callPackage ../../pkgs/infinity { };
 
+  # Why Q4_K_M and no larger: Mesa gives the Arc iGPU a Vulkan heap of 3/4 of
+  # RAM, 23830 MiB here (llama-server's startup log). Q4_K_M's 20186 MiB of
+  # weights plus the KV cache and compute buffers fit in it; Q5_K_M (23584
+  # MiB) alone would not, and layers left on the CPU cost far more speed than
+  # the quant gains.
   model = pkgs.fetchurl {
-    url = "https://huggingface.co/mradermacher/Huihui-Qwen3.6-35B-A3B-abliterated-i1-GGUF/resolve/860d616938187b0a7fb2dfcb24d07911b6364904/Huihui-Qwen3.6-35B-A3B-abliterated.i1-Q3_K_M.gguf";
+    url = "https://huggingface.co/mradermacher/Huihui-Qwen3.6-35B-A3B-abliterated-i1-GGUF/resolve/860d616938187b0a7fb2dfcb24d07911b6364904/Huihui-Qwen3.6-35B-A3B-abliterated.i1-Q4_K_M.gguf";
     # Equals the file's LFS sha256 on HF.
-    hash = "sha256-pz0Nbji+bHJ0XzpgwxHIv8TkrqhKYXZR+ytNJ+f/w6g=";
+    hash = "sha256-F0Cdm/MSjp1rZ0BNpwB52XsVgEc3nctlYGV3WeBPNLU=";
   };
 
   # Per agent: what infinity is told, so compaction keeps each agent within
@@ -334,8 +341,7 @@ let
     "-d 100.100.100.100 -p tcp --dport 53 -j RETURN"
     # Tailnet (NetBird's peer range is inside it too).
     "-d 100.64.0.0/10 -j DROP"
-    # Host podman networks and the runner VMs' 10.89.255.0/24
-    # (configuration.nix, github-runner.nix); libvirt's default NAT network.
+    # Host podman networks (configuration.nix); libvirt's default NAT network.
     "-d 10.88.0.0/15 -j DROP"
     "-d 192.168.122.0/24 -j DROP"
   ]
@@ -375,7 +381,7 @@ let
     "-m owner --uid-owner ${user} -j agent-out"
     "-m connmark --mark ${mark}/${mark} -m conntrack --ctdir REPLY -j agent-reply"
   ];
-  # While the firewall is down (see github-runner.nix on fail-closed), the
+  # Fail closed: while the firewall is down (its stop commands below), the
   # agent user sends nothing at all; infinity-daemon stops with the firewall
   # anyway (requires=), this covers stray processes.
   stopGuard = "-m owner --uid-owner ${user} -m comment --comment agent-stopped -j DROP";
@@ -409,7 +415,7 @@ in
     description = ''
       Let the agent user reach the LAN (RFC 1918, link-local, ULA, multicast).
       Off, it gets the internet (through sing-box) and DNS only. The tailnet,
-      the runner VMs, host podman/libvirt networks and the laptop's own ports
+      host podman/libvirt networks and the laptop's own ports
       stay closed either way.
     '';
   };
@@ -441,8 +447,8 @@ in
         (toString slots)
         "--kv-unified"
         # q8_0 KV needs flash attention; it halves the already small cache
-        # (f16 would be ~1.3 GB at 64k), which counts on a 31 GB machine that
-        # also holds ~17 GB of weights and the runner VMs.
+        # (f16 would be ~1.3 GB at 64k), which counts inside a 23.3 GiB GPU
+        # heap that also holds ~19.7 GiB of weights.
         "--flash-attn"
         "on"
         "--cache-type-k"
@@ -603,8 +609,6 @@ in
           "/run/dbus/system_bus_socket"
           "/run/secrets"
           "/run/secrets.d"
-          "/run/gh-runner-secrets"
-          "/var/lib/microvms"
           "/var/lib/sing-box"
           "/etc/ssh"
           "/nix/var/nix/daemon-socket"

@@ -13,7 +13,6 @@
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
     ./sing-box.nix
-    ./github-runner.nix
     ./local-agents.nix
     # osewa server for 0xff (persistent terminals, next to mosh), its
     # linger and its tailnet-only ports.
@@ -41,11 +40,6 @@
     dates = "weekly";
     options = "--delete-older-than 14d";
   };
-  # Dedup at write time, not with the periodic nix-optimise run: that one
-  # re-links existing store files, changing their inodes under the runner
-  # microVMs that share /nix/store over virtiofs, and the guests then get
-  # ESTALE on store files until restarted (see github-runner-vm.nix).
-  nix.optimise.automatic = false;
   nix.settings.auto-optimise-store = true;
 
   boot = {
@@ -150,17 +144,11 @@
       dockerSocket.enable = true; # docker-compatible socket at /run/docker.sock
       defaultNetwork.settings.dns_enabled = true; # DNS between containers
     };
-    # Host podman is the interactive user's only: the CI runners moved into
-    # microVMs with their own rootless podman (github-runner.nix) and no
-    # longer touch this socket.
-    #
     # Pin the subnet pool for user-created networks (`docker network create`,
     # compose, Testcontainers) to 10.89.0.0/16 so it stays inside the
     # 10.88.0.0/15 that sing-box's TUN excludes (users/gurinderu/
     # sing-box-config-linux.nix). netavark's built-in pool would otherwise
     # spill into 10.90.0.0/15 and beyond, which auto_route sends to tun0.
-    # Its top /24, 10.89.255.0/24, carries the runner VMs' taps; netavark
-    # skips subnets already live on an interface.
     containers.containersConf.settings.network.default_subnet_pools = [
       {
         base = "10.89.0.0/16";
@@ -187,7 +175,7 @@
       "podman"
       "plugdev"
       "libvirtd"
-      # Read the system journal without sudo (`journalctl -u microvm@warp-1`),
+      # Read the system journal without sudo (`journalctl -u llama-cpp`),
       # for maintenance from the cloud VM over SSH. Deliberately not a sudo
       # rule: journalctl's pager is a shell escape, so sudo journalctl = root.
       "systemd-journal"
@@ -205,7 +193,6 @@
   # spaces, so a wildcard would admit any extra flag. No nixos-rebuild (a
   # deploy runs arbitrary activation scripts as root) and no journalctl (its
   # pager is a shell escape; the systemd-journal group above covers reading).
-  # Per-VM restart rules for the runner microVMs live in github-runner.nix.
   #
   # The store path still matches a plain `sudo podman ...`: sudo resolves
   # `podman` via PATH to /run/current-system/sw/bin/podman, and when the
@@ -338,8 +325,7 @@
   # X1 gen 12's BIOS, EC, Thunderbolt and fingerprint reader all ship there.
   services.fwupd.enable = true;
 
-  # This laptop doubles as a CI runner: stay awake on AC / docked so the runner and SSH
-  # remain reachable; still suspend on lid-close while on battery. NOTE: COSMIC may run
+  # Stay awake on AC / docked so SSH and the local agents remain reachable; still suspend on lid-close while on battery. NOTE: COSMIC may run
   # its own idle-suspend — if it still sleeps on AC, disable that in the DE power settings.
   services.logind.settings.Login = {
     HandleLidSwitch = "suspend";

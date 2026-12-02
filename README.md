@@ -94,7 +94,6 @@ role-to-file map in `secrets/default.nix`):
 | File                    | Holds                                                              | Recipients                        |
 | ----------------------- | ------------------------------------------------------------------ | --------------------------------- |
 | `secrets/shared.yaml`   | sing-box VLESS (`sing_box_vless_N_*`)                              | gurinderu, thinkpad               |
-| `secrets/thinkpad.yaml` | `github_runner_token`, `dockerhub_*`                               | gurinderu, thinkpad               |
 | `secrets/mac.yaml`      | SSH keys (`ssh_*`)                                                 | gurinderu                         |
 | `secrets/cloud-vm.yaml` | mesh root CA, tailscale OAuth, cargo token (`cargo_fluence_token`) | gurinderu, cloud-vm-1, cloud-vm-2 |
 

@@ -20,8 +20,7 @@
 #                     record"). Each platform passes a path it can write to.
 #   clashApi          when true, expose the localhost Clash API control port so
 #                     the vless-main kill-switch can be flipped at runtime. Only
-#                     macOS enables it; the Linux CI runner has no reason to open
-#                     a control surface.
+#                     macOS enables it.
 #   logLevel          sing-box log level. Default "warn". macOS runs "info" so
 #                     the interface-monitor lifecycle ("updated default
 #                     interface", pause/wake) and urltest selection changes are
@@ -451,8 +450,8 @@ in
         auto_route = true;
         # Exclude peer networks so their WireGuard routes win over the TUN.
         # Podman's bridge (10.88.0.0/16) is Linux-only and added via
-        # extraTunExcludes — without it the TUN swallows the CI runner's
-        # container traffic (its DNAT'd Testcontainers Postgres) and tests fail.
+        # extraTunExcludes — without it the TUN swallows container traffic
+        # (e.g. a DNAT'd Testcontainers Postgres) and tests fail.
         route_exclude_address = [
           "100.90.0.0/16" # NetBird
           "100.64.0.0/10" # Tailscale CGNAT (IPv4)

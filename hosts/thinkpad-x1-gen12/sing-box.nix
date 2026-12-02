@@ -131,16 +131,15 @@ let
 in
 {
   sops = {
-    # Host-wide default: thinkpad.yaml (the CI runner and Docker Hub tokens in
-    # ./github-runner.nix). The VLESS credentials below come from shared.yaml,
-    # which the Mac reads too. Neither file holds the Mac-only SSH keys.
-    defaultSopsFile = sopsFiles.thinkpad;
+    # The thinkpad's only sops file: shared.yaml (the VLESS credentials
+    # below), which the Mac reads too. It holds none of the Mac-only SSH keys.
+    defaultSopsFile = sopsFiles.shared;
     defaultSopsFormat = "yaml";
     # Derive the age identity from this host's SSH host key — no private age
     # key file to copy around. Its age *public* key (from
     # `ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub`) is the thinkpad-x1-gen12
     # recipient in .sops.yaml; after changing it, run
-    # `sops updatekeys secrets/shared.yaml secrets/thinkpad.yaml`.
+    # `sops updatekeys secrets/shared.yaml`.
     age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
 
     secrets = builtins.listToAttrs (
@@ -189,7 +188,7 @@ in
   # sops-nix renders into a fresh /run/secrets.d/N generation on EVERY
   # activation, so the path unit fires on every switch whether or not anything
   # changed. The old unconditional `systemctl restart` therefore bounced the
-  # proxy (and the runner VMs' network) on each switch, and on 2026-11-06 it
+  # proxy on each switch, and on 2026-11-06 it
   # ran while switch-to-configuration was re-executing systemd: "Failed to
   # restart sing-box.service: Transport endpoint is not connected", unit
   # failed. Hence, in order:
@@ -277,10 +276,8 @@ in
       # Creates /var/lib/sing-box (root-owned, this unit runs as root).
       StateDirectory = "sing-box";
       # 0700, not the 0755 default: cache.db is a persistent record of every
-      # name resolved through the proxy — and this box runs arbitrary GitHub
-      # Actions workflow code. That code now lives in microVMs
-      # (github-runner.nix), but the directory stays private regardless.
-      # The darwin twin of this directory is chmod 700 for the same reason.
+      # name resolved through the proxy, and the local agents
+      # (local-agents.nix) run model-written code on this box. The darwin twin of this directory is chmod 700 for the same reason.
       StateDirectoryMode = "0700";
       # Runs as root (no User=) so auto_route can install routes and open
       # /dev/net/tun; these caps are what the TUN inbound actually needs.

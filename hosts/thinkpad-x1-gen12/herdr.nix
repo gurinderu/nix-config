@@ -14,8 +14,8 @@
 #   * autostart: this host never had a client-spawned server to cut over
 #     from, so the unit is enabled right away. linger for 0xff (./osewa.nix)
 #     starts it at boot and keeps it, and every pane, across logouts.
-#   * caps: 32 GB shared with two 6 GiB runner VMs (./github-runner.nix), the
-#     local agents' model (./local-agents.nix) and the desktop, so the
+#   * caps: 32 GB shared with the local agents' model (~20 GB,
+#     ./local-agents.nix) and the desktop, so the
 #     cgroup is throttled at 8G and OOM-killed inside at 10G.
 #   * environment: NixOS paths. PATH is a NixOS login's (wrappers, then the
 #     per-user profile where home-manager's useUserPackages puts herdr and

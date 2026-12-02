@@ -187,8 +187,8 @@ import ./sing-box-config.nix {
   cacheFilePath = "/var/lib/sing-box/cache.db";
 
   # Expose the localhost Clash API so the vless-main kill-switch can be toggled
-  # at runtime (curl/dashboard against 127.0.0.1:9090). macOS is the interactive
-  # machine; the Linux runner leaves this off.
+  # at runtime (curl/dashboard against 127.0.0.1:9090). The thinkpad
+  # leaves this off.
   clashApi = true;
 
   # info (not the default warn) so interface-monitor recovery and urltest

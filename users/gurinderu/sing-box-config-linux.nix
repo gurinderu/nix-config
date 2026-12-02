@@ -5,10 +5,10 @@ import ./sing-box-config.nix {
   tailscaleProcs = [ "tailscaled" ];
 
   # Podman bridges. Without this the TUN swallows container traffic (and its
-  # DNAT'd published ports), so the CI runner's tests can't reach their own
-  # Postgres and time out. 10.88.0.0/16 is the default `podman` network;
+  # DNAT'd published ports), so tests can't reach their own Postgres and time
+  # out. 10.88.0.0/16 is the default `podman` network;
   # 10.89.0.0/16 is where netavark carves per-network /24s for `docker network
-  # create` (GitHub Actions makes one per job, Testcontainers too) — the pool
+  # create` (compose and Testcontainers make one per run) — the pool
   # is pinned to exactly that range in hosts/thinkpad-x1-gen12/configuration.nix.
   extraTunExcludes = [ "10.88.0.0/15" ];
 

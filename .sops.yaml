@@ -15,12 +15,6 @@ creation_rules:
       - age:
           - *gurinderu
           - *thinkpad-x1-gen12
-  # Thinkpad-only (CI runner, Docker Hub).
-  - path_regex: (^|/)secrets/thinkpad\.yaml$
-    key_groups:
-      - age:
-          - *gurinderu
-          - *thinkpad-x1-gen12
   # Mac-only (SSH keys): the thinkpad key is deliberately not a recipient.
   - path_regex: (^|/)secrets/mac\.yaml$
     key_groups:
