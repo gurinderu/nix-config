@@ -14,7 +14,8 @@
 #     └─ spawns, per ~/.infinity/providers.json, the "local" provider
 #        (infinity-provider-openai-compat → llama-server's /v1 Chat API)
 #     └─ spawns, per ~/.infinity/rap.json, sandbox-local (file/git/shell
-#        tools, writes confined with bubblewrap)
+#        tools, writes confined with bubblewrap) and rap-steering-server
+#        (hands the model ~/AGENTS.md, the standing rules below)
 #
 # Isolation. The model writes and runs code, so it gets nothing of 0xff's:
 # a system user with its own home (/var/lib/agent), a hardened system unit
@@ -35,8 +36,9 @@
 #   agent-fetch foo               (inside ~/src/foo) fetch the agent's
 #                                 branches as agent-foo/*, then review
 # sandbox-local's tools work only after the agent calls `clone_repo` on the
-# project (it then edits a git worktree); a small local model may need that
-# spelled out in the task. Logs: /var/lib/agent/.infinity/daemon.log,
+# project (it then edits a git worktree); ~/AGENTS.md (`agentRules`) spells
+# that out for every session, but a small local model may still need it in
+# the task. Logs: /var/lib/agent/.infinity/daemon.log,
 # `journalctl -u infinity-daemon -u llama-cpp`.
 #
 # The two JSON files are store symlinks, so `infinity rap install --user` /
@@ -118,7 +120,55 @@ let
       type = "toolset_command";
       command = "${infinity}/bin/sandbox-local";
     }
+    # list_steering / load_steering. infinity's built-in system prompt
+    # (crates/infinity-agent-core/src/default_prompt.md, "Steering Files")
+    # tells the model to call list_steering first and read AGENTS.md and the
+    # like; without this server that tool does not exist. It lists those
+    # files in the project root it is given and in $HOME.
+    {
+      type = "toolset_command";
+      command = "${infinity}/bin/rap-steering-server";
+    }
   ];
+
+  # Standing rules for every session in every workspace, as ~/AGENTS.md
+  # (tmpfiles below). infinity has no setting for its system prompt (the
+  # daemon's extra part is fixed: cwd and set_title, rap_servers.rs); the
+  # steering server is its way in, and $HOME is the one place it reads for
+  # all projects, so workspaces made later by `agents .` get it too and
+  # nothing is added to the user's repos (which agent-fetch would bring
+  # back). It reaches the model only when the model calls list_steering and
+  # load_steering, as its system prompt says to; nothing forces it.
+  #
+  # Why these rules: writes into the original workspace (an absolute path
+  # under ${work}) fail with "Read-only file system" — sandbox-local's bwrap
+  # binds only the worktree and $TMPDIR writable. After every command it
+  # commits the whole worktree (`git add -A`, amend) onto the sandbox's
+  # branch, which agent-fetch brings back; hence scratch goes to $TMPDIR.
+  agentRules = ''
+    # Rules for every task on this machine
+
+    1. Start by calling `clone_repo` with the user's working directory
+       (given in the system prompt, under ${work}/). It makes your
+       sandbox: a git worktree of the project. `execute_command`,
+       `read_file`, `edit_file`, `create_file` and `grep` then work in it.
+    2. Every command starts in the sandbox root. Write files with relative
+       paths, e.g. `dns/a-records.txt`. If you need an absolute path, take
+       it from `pwd`.
+    3. The project directory itself (${work}/<project>) is read-only.
+       Writing there by its absolute path, or after `cd` into it, fails
+       with "Read-only file system". On that error, write the same file by
+       a relative path instead; do not retry the absolute one.
+    4. Scratch files go to `$TMPDIR` (`/tmp` is not writable).
+    5. No need to `git commit`: after each command everything in the
+       sandbox is committed to your branch `sandbox-<thread id>`, which is
+       what the user gets back. So keep only results in the sandbox. When
+       done, call `describe_overall_changes`.
+    6. Ask for `additional_permissions: ["write-orig"]` only if the task
+       really needs the original project changed; the user must approve it.
+    7. Use `open_sandbox_direct` only if `clone_repo` fails; there,
+       commands cannot write project files.
+  '';
 
   user = "agent";
   agentHome = "/var/lib/agent";
@@ -567,6 +617,14 @@ in
         builtins.toJSON rap
       )}";
       "${agentHome}/.gitconfig"."L+".argument = "${gitconfig}";
+      # A real file, rewritten on every tmpfiles run: the steering server
+      # skips anything that resolves outside $HOME, a store symlink too.
+      "${agentHome}/AGENTS.md"."f+" = {
+        inherit user;
+        group = user;
+        mode = "0400";
+        argument = agentRules;
+      };
     };
 
     systemd.services.infinity-daemon = {

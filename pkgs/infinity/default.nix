@@ -1,6 +1,9 @@
 # infinity — hydro-project's coding-agent runtime (Rust): the `infinity` CLI,
 # which also runs the daemon in-process (`infinity daemon`), plus the
-# `sandbox-local` RAP tool server (file/git/shell tools under bubblewrap).
+# `sandbox-local` RAP tool server (file/git/shell tools under bubblewrap) and
+# `rap-steering-server` (list_steering/load_steering: AGENTS.md and the like
+# from the project and $HOME, which infinity's system prompt tells the model
+# to read first).
 # Upstream ships no flake and no releases yet, so we build a pinned commit.
 #
 # Added on top: `infinity-provider-openai-compat` (./provider-openai-compat,
@@ -11,7 +14,7 @@
 # provider crates; ./Cargo.lock is upstream's lock plus that one member.
 #
 # Notes on the build:
-#   * Only the three binaries' packages are built (cargoBuildFlags); the
+#   * Only the four binaries' packages are built (cargoBuildFlags); the
 #     workspace also holds Lambda/Slack/Bedrock crates we do not use. The
 #     `bundled-web` feature (embeds a web UI built with npm) stays off.
 #   * sandbox-local's build.rs runs `bwrap --version` and, if that fails,
@@ -62,6 +65,8 @@ rustPlatform.buildRustPackage {
     "sandbox-local"
     "-p"
     "infinity-provider-openai-compat"
+    "-p"
+    "rap-steering-server"
   ];
 
   nativeBuildInputs = [
