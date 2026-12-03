@@ -529,11 +529,8 @@ in
         # ~2.4 GiB at 64k), which counts inside a 23.3 GiB GPU heap that also
         # holds ~16.4 GiB of weights. Vulkan's flash attention takes q8_0 K/V
         # for this model too, but not Inkling's relative-position bias as an
-        # index, so llama.cpp expands that into a dense mask per head: ~3 GiB
-        # of compute buffer at 64k and the default 512-token ubatch (a
-        # llama-fit-params estimate, not a measurement on this GPU). With the
-        # weights and the cache that is ~21 GiB of the heap; if the server
-        # fails to allocate, --ubatch-size 256 halves that buffer.
+        # index, so llama.cpp expands that into a dense mask per head, sized
+        # by the ubatch (below).
         "--flash-attn"
         "on"
         "--cache-type-k"
@@ -555,11 +552,21 @@ in
         "0"
         "--min-p"
         "0"
+        # At the default 512-token ubatch that mask made a ~7.0 GB compute
+        # buffer at 64k, and startup failed out of device memory on the Arc;
+        # llama-fit-params on the laptop fits 256. If it still fails at run
+        # time, 128 is the fallback.
+        "--ubatch-size"
+        "256"
         # The P-cores; with every layer offloaded the CPU mostly waits anyway.
         "--threads"
         "6"
       ];
     };
+    # Mesa's shader cache otherwise falls back to the DynamicUser's home, "/"
+    # (read-only), and every start recompiles the Vulkan pipelines. The
+    # module's CacheDirectory gives /var/cache/llama-cpp.
+    systemd.services.llama-cpp.environment.XDG_CACHE_HOME = "/var/cache/llama-cpp";
 
     users.users.${user} = {
       isSystemUser = true;
