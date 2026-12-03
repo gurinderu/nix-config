@@ -177,7 +177,7 @@ let
 
   # What the agents' shell commands get on PATH (plus the system profile).
   # Extend here; the agent user has no profile of its own.
-  agentPackages = with pkgs; [
+  basePackages = with pkgs; [
     infinity
     git
     bubblewrap
@@ -204,6 +204,29 @@ let
     gcc
     python3
   ];
+
+  # Recon and assessment tools for the owner's authorized security work.
+  pentestPackages = with pkgs; [
+    # DNS / whois
+    dnsutils # dig, host, nslookup
+    whois
+    dnsenum
+    dnsrecon
+    # Scanning. The unit has no raw sockets, so connect scans (-sT) only;
+    # masscan is left out for that reason.
+    nmap
+    # Web
+    ffuf
+    gobuster
+    nikto
+    whatweb
+    sqlmap
+    testssl # testssl.sh
+    nuclei
+    httpx # projectdiscovery's HTTP prober, not the Python client
+  ];
+
+  agentPackages = basePackages ++ pentestPackages;
   agentPath = "${lib.makeBinPath agentPackages}:/run/current-system/sw/bin";
 
   gitconfig = pkgs.writeText "agent-gitconfig" ''
