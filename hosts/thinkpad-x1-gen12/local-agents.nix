@@ -1,9 +1,10 @@
 # Local coding agents: hydro-project's infinity (pkgs/infinity), backed by
-# huihui-ai's abliterated (refusal-removed) Qwen3.6-35B-A3B, a 35B MoE with
-# ~3B active parameters per token, served by llama.cpp on this machine — no
-# cloud model involved. The machine runs nothing else heavy: the GitHub
-# Actions runner microVMs it used to host are gone, and their RAM went to a
-# larger quant of the model.
+# huihui-ai's abliterated (refusal-removed) Inkling 2 Mini from Thinking
+# Machines, a 26.4B looped MoE (128 experts, 8 per token, 3.4B active; its
+# middle 12 of 24 layers run three times, ~5.4B effective), served by
+# llama.cpp on this machine — no cloud model involved. The machine runs
+# nothing else heavy: the GitHub Actions runner microVMs it used to host are
+# gone, and their RAM went to the model.
 #
 #   llama-cpp.service              llama-server, 127.0.0.1:18101, alias
 #                                  "local", Vulkan on the Arc iGPU
@@ -41,15 +42,20 @@
 # The two JSON files are store symlinks, so `infinity rap install --user` /
 # `infinity provider install` cannot edit them; add entries here instead.
 #
-# The model comes from the store (fetchurl, ~21 GB, pinned to an HF commit):
-# mradermacher's imatrix Q4_K_M of huihui-ai/Huihui-Qwen3.6-35B-A3B-abliterated
-# (Apache-2.0, like the Qwen base). Abliteration strips the refusals, not just
-# the safety prose; huihui-ai warns its output is unfiltered — it is for this
-# machine's own security work.
+# The model comes from the store (fetchurl, ~17.6 GB, pinned to an HF
+# commit): the imatrix IQ4_NL from huihui-ai/Huihui-Inkling-2-Mini-abliterated-GGUF
+# (Apache-2.0, like the base), text only (the vision projector is left out).
+# Only layers 8-12 are ablated, and their experts are left untouched.
+# Abliteration strips the refusals, not just the safety prose; huihui-ai
+# warns its output is unfiltered — it is for this machine's own security
+# work. The model card itself warns that the model can loop in its reasoning
+# and take destructive actions without asking, which the isolation below
+# and the output cap in `providers` are for.
 {
   config,
   lib,
   pkgs,
+  inputs,
   ...
 }:
 let
@@ -60,23 +66,32 @@ let
 
   infinity = pkgs.callPackage ../../pkgs/infinity { };
 
-  # Why Q4_K_M and no larger: Mesa gives the Arc iGPU a Vulkan heap of 3/4 of
-  # RAM, 23830 MiB here (llama-server's startup log). Q4_K_M's 20186 MiB of
-  # weights plus the KV cache and compute buffers fit in it; Q5_K_M (23584
-  # MiB) alone would not, and layers left on the CPU cost far more speed than
-  # the quant gains.
+  # Why this file: Mesa gives the Arc iGPU a Vulkan heap of 3/4 of RAM, 23830
+  # MiB here (llama-server's startup log), and layers left on the CPU cost
+  # far more speed than a larger quant gains. The repo's ggml-org/ directory
+  # holds ggml-org's conversions, laid out for mainline llama.cpp's
+  # inkling2_loop; its unsloth/ files target unsloth's fork. Of those,
+  # IQ4_NL (16811 MiB: imatrix 4-bit experts in layers 0-19, everything else
+  # Q8_0) leaves ~6.8 GiB of the heap for the KV cache and compute buffers;
+  # Q8_0 (26531 MiB) alone would not fit. NVFP4 is the same size and keeps
+  # the original FP4 experts, a little closer to BF16 on ggml-org's card (KL
+  # divergence 0.0029 against IQ4_NL's 0.0095): the one to try if this one
+  # disappoints.
   model = pkgs.fetchurl {
-    url = "https://huggingface.co/mradermacher/Huihui-Qwen3.6-35B-A3B-abliterated-i1-GGUF/resolve/860d616938187b0a7fb2dfcb24d07911b6364904/Huihui-Qwen3.6-35B-A3B-abliterated.i1-Q4_K_M.gguf";
+    url = "https://huggingface.co/huihui-ai/Huihui-Inkling-2-Mini-abliterated-GGUF/resolve/6d8e0e402357e249dca44ff401f6aac1a0bda256/ggml-org/Huihui-Inkling-2-Mini-abliterated-IQ4_NL.gguf";
     # Equals the file's LFS sha256 on HF.
-    hash = "sha256-F0Cdm/MSjp1rZ0BNpwB52XsVgEc3nctlYGV3WeBPNLU=";
+    hash = "sha256-pKZIV7nkriUZ3myDSbFiiUubYjw1RTOZ9ymBhgKxPsM=";
   };
 
   # Per agent: what infinity is told, so compaction keeps each agent within
   # it. llama-server gets one slot per concurrent agent (parent plus
-  # spawn_thread children) and room for all of them at full size. Only 10 of
-  # the model's 40 layers keep a KV cache (the other 30 are Gated DeltaNet
-  # linear attention with a fixed ~2 MB state per layer and agent), so a
-  # token costs ~10.6 KB at q8_0: 2 x 32k is ~0.7 GB.
+  # spawn_thread children) and room for all of them at full size. The loop
+  # makes 48 cache layers of the 24 (each pass over the core keeps its own),
+  # all with 8 KV heads of 128. Only 8 of them attend globally (layers 5, 11,
+  # 17, 23, and 11 and 17 twice more); a token costs them ~17 KB at q8_0, so
+  # 2 x 32k is ~1.1 GiB. The other 40 slide a 1024-token window, capped at
+  # 2560 cells for both agents together: ~0.2 GiB. The short-convolution
+  # state is ~4 MiB per agent.
   contextSize = 32768;
   slots = 2;
 
@@ -88,10 +103,13 @@ let
       "OPENAI_COMPAT_BASE_URL=http://127.0.0.1:${toString llamaPort}/v1"
       "OPENAI_COMPAT_MODEL=local"
       "OPENAI_COMPAT_CONTEXT=${toString contextSize}"
-      # Qwen3.6 thinks before every answer, and the thinking counts against
-      # this; the provider's 4096 default cuts long turns off mid-thought.
+      # Inkling reasons before answering (at its template's default effort,
+      # "high"), and the reasoning counts against this; the provider's 4096
+      # default cuts long turns off mid-thought. The cap also stops the
+      # reasoning loops the model card warns of, which it advises limiting
+      # output tokens for.
       "OPENAI_COMPAT_MAX_OUTPUT=8192"
-      "OPENAI_COMPAT_DISPLAY=Qwen3.6-35B-A3B abliterated (local)"
+      "OPENAI_COMPAT_DISPLAY=Inkling-2-Mini abliterated (local)"
       "${infinity}/bin/infinity-provider-openai-compat"
     ];
   };
@@ -427,15 +445,26 @@ in
       # hardware.graphics (configuration.nix). The module already sets
       # PrivateDevices = false for GPU access, and /dev/dri/renderD128 is
       # world-accessible, so the DynamicUser needs no extra group.
-      package = pkgs.llama-cpp.override { vulkanSupport = true; };
+      #
+      # Stable's llama.cpp (b9190) predates the inkling2_loop architecture
+      # (ggml-org/llama.cpp#32694 and its fixes #32704, #32799); unstable's
+      # recipe at v1.1.0 has all three. It is built with stable pkgs, as
+      # jetbrains-toolbox is in configuration.nix, so no second nixpkgs
+      # instance comes along. Back to pkgs.llama-cpp once the stable channel
+      # carries v1.1.0 or later.
+      package = pkgs.callPackage "${inputs.nixpkgs-unstable}/pkgs/by-name/ll/llama-cpp/package.nix" {
+        vulkanSupport = true;
+      };
       host = "127.0.0.1";
       port = llamaPort;
       inherit model;
       extraFlags = [
         "--alias"
         "local"
-        # The GGUF's Qwen3.6 chat template, which carries tool calling (its
-        # <function=...> XML calls are parsed back into OpenAI tool_calls).
+        # The GGUF's Inkling chat template, which carries tool calling;
+        # llama.cpp's Inkling parser (common/parsers/inkling.cpp) turns its
+        # <|content_invoke_tool_json|> blocks back into OpenAI tool_calls and
+        # its thinking blocks into reasoning_content.
         "--jinja"
         "--ctx-size"
         (toString (slots * contextSize))
@@ -446,24 +475,34 @@ in
         "--parallel"
         (toString slots)
         "--kv-unified"
-        # q8_0 KV needs flash attention; it halves the already small cache
-        # (f16 would be ~1.3 GB at 64k), which counts inside a 23.3 GiB GPU
-        # heap that also holds ~19.7 GiB of weights.
+        # q8_0 KV needs flash attention; it halves the cache (f16 would be
+        # ~2.4 GiB at 64k), which counts inside a 23.3 GiB GPU heap that also
+        # holds ~16.4 GiB of weights. Vulkan's flash attention takes q8_0 K/V
+        # for this model too, but not Inkling's relative-position bias as an
+        # index, so llama.cpp expands that into a dense mask per head: ~3 GiB
+        # of compute buffer at 64k and the default 512-token ubatch (a
+        # llama-fit-params estimate, not a measurement on this GPU). With the
+        # weights and the cache that is ~21 GiB of the heap; if the server
+        # fails to allocate, --ubatch-size 256 halves that buffer.
         "--flash-attn"
         "on"
         "--cache-type-k"
         "q8_0"
         "--cache-type-v"
         "q8_0"
-        # Qwen's recommended sampling for thinking mode on precise coding
-        # tasks (the Qwen3.6-35B-A3B model card); requests that set their own
+        # Upstream's sampling: temperature 1.0 in Thinking Machines'
+        # generation_config.json, and 1.0 / top-p 1.0 / top-k 0 / min-p 0 in
+        # Unsloth's Inkling 2 Mini guide (unsloth.ai/docs/models/inkling-2-mini)
+        # — plain sampling from the full distribution. Set here because the
+        # GGUF's own defaults, which llama-server would otherwise apply, say
+        # top-k 50, which neither source does. Requests that set their own
         # values override these.
         "--temp"
-        "0.6"
+        "1.0"
         "--top-p"
-        "0.95"
+        "1.0"
         "--top-k"
-        "20"
+        "0"
         "--min-p"
         "0"
         # The P-cores; with every layer offloaded the CPU mostly waits anyway.
@@ -531,7 +570,7 @@ in
     };
 
     systemd.services.infinity-daemon = {
-      description = "Infinity coding-agent daemon (local Qwen3.6 model)";
+      description = "Infinity coding-agent daemon (local Inkling 2 Mini model)";
       wantedBy = [ "multi-user.target" ];
       # The owner rules are its network policy: no firewall, no daemon.
       requires = [ "firewall.service" ];
