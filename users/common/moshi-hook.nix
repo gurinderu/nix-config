@@ -5,9 +5,10 @@
 # can import it. Imported by hosts/cloud-vm/home.nix and, for the thinkpad,
 # hosts/thinkpad-x1-gen12/moshi-hook.nix.
 #
-# Activation also runs `moshi-hook install` for the claude and codex targets
-# and pins auto-update off (see home.activation.moshiHookAgents below). Still
-# manual, once per host (needs a token from the phone):
+# Activation also runs `moshi-hook install` for the claude, codex and
+# opencode targets and pins auto-update off (see
+# home.activation.moshiHookAgents below). Still manual, once per host (needs a
+# token from the phone):
 #   moshi-hook pair --token <token from Moshi app>   # Settings -> Hooks
 #   moshi-hook doctor
 #
@@ -45,6 +46,7 @@ let
       "${config.home.homeDirectory}/Library/Application Support/Moshi/host.json"
     else
       "${config.xdg.stateHome}/moshi/host.json";
+  opencodeConfigDir = "${config.xdg.configHome}/opencode";
   path = lib.concatStringsSep ":" [
     "${config.home.profileDirectory}/bin"
     "/usr/local/bin"
@@ -62,8 +64,14 @@ in
       # release. Claude: ~10 hook entries plus the moshi-plugin dir,
       # CLAUDE_CODE_PLUGIN_DIRS and the moshi-visuals skill. Codex:
       # ~/.codex/hooks.json, `[features] hooks = true` in ~/.codex/config.toml
-      # and the moshi-visuals skill. Re-running is required anyway: every
-      # hook command (and the plugin) embeds the binary's resolved /nix/store
+      # and the moshi-visuals skill. OpenCode: plugins/moshi-hooks.ts and the
+      # plugins/moshi-hooks-tui/ TUI plugin in ~/.config/opencode, nothing
+      # in opencode.json (hand-managed, holds API keys; nix never owns it).
+      # The opencode install runs only where its config dir exists, as
+      # upstream's own default does, so a host without OpenCode gets no
+      # plugin; a fresh host picks it up on the first switch after
+      # opencode.json is written. Re-running is required anyway: every hook
+      # command (and the plugins) embeds the binary's resolved /nix/store
       # path, so a package bump leaves them stale until `install` runs again.
       # Verified per target with a scratch HOME: idempotent (no duplicate
       # entries on re-run), leaves user hooks and config alone, and with
@@ -95,6 +103,11 @@ in
             fi
             if ! run ${moshi-hook}/bin/moshi-hook install --target codex </dev/null; then
               echo "moshi-hook: 'install --target codex' failed; Codex hooks not refreshed (continuing)" >&2
+            fi
+            if [ -d ${lib.escapeShellArg opencodeConfigDir} ]; then
+              if ! run ${moshi-hook}/bin/moshi-hook install --target opencode </dev/null; then
+                echo "moshi-hook: 'install --target opencode' failed; OpenCode plugin not refreshed (continuing)" >&2
+              fi
             fi
           '';
     }
