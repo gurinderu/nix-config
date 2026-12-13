@@ -35,6 +35,52 @@
     SCCACHE_CACHE_SIZE = "32G";
   };
 
+  # GC roots for what rustup-installed toolchains point into /nix/store. On
+  # Linux nixpkgs' rustup patchelfs every binary it downloads: the interpreter
+  # is set to the glibc rustup itself was built with, zlib goes into rpaths,
+  # and gcc-ld/ld.lld becomes a script calling rustup's own
+  # nix-support/ld-wrapper.sh. Nothing roots those paths once a flake update
+  # moves rustup to a new build, so the next GC deletes them and every toolchain
+  # installed by the old rustup dies with "No such file or directory" (2026-12:
+  # stable, nightly and five pinned versions on cloud-vm). This step roots each
+  # such path under ~/.local/state/nix/gcroots/rustup and drops roots no
+  # toolchain references any more. A path already collected is substituted
+  # back if a cache has it, else reported: reinstall that toolchain. Never
+  # fails activation; a no-op without ~/.rustup.
+  home.activation.rustupToolchainGcRoots = lib.mkIf pkgs.stdenv.isLinux (
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      rustupToolchains="''${RUSTUP_HOME:-$HOME/.rustup}/toolchains"
+      rustupRoots="''${XDG_STATE_HOME:-$HOME/.local/state}/nix/gcroots/rustup"
+      if [[ -d $rustupToolchains ]]; then
+        declare -A rustupKeep=()
+        while IFS= read -r p; do
+          rustupKeep[$p]=1
+        done < <(
+          # readelf prints the interpreter and RUNPATH reading headers only
+          # (patchelf would read each 100+ MB librustc_driver whole); what it
+          # rejects is a script, ld.lld's wrapper among them, read as text.
+          find -H "$rustupToolchains"/* -type f \( -perm -u+x -o -name '*.so*' \) -print0 \
+            | while IFS= read -r -d "" f; do
+                ${pkgs.binutils-unwrapped}/bin/readelf -lWd "$f" 2>/dev/null || cat "$f"
+              done \
+            | grep -ao '/nix/store/[0-9a-z]\{32\}-[^/":[:space:]]*' \
+            | sort -u
+        )
+        run mkdir -p "$rustupRoots"
+        for p in "''${!rustupKeep[@]}"; do
+          if ! run nix-store --realise "$p" --add-root "$rustupRoots/''${p#/nix/store/}" > /dev/null; then
+            warnEcho "rustup: cannot root $p (collected and not substitutable); reinstall the toolchains using it"
+          fi
+        done
+        for l in "$rustupRoots"/*; do
+          if [[ -L $l && -z ''${rustupKeep[/nix/store/''${l##*/}]:-} ]]; then
+            run rm -f "$l"
+          fi
+        done
+      fi
+    ''
+  );
+
   home.file.".cargo/config.toml".text = ''
     # Managed by home-manager (users/common/rust.nix) — edit it there.
 
