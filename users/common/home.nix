@@ -96,7 +96,6 @@ in
     delta
     lazygit
     rustup
-    sccache
     protobuf
     semgrep
     gnupg

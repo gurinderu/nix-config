@@ -14,8 +14,22 @@
 #
 # Profiles set here apply on top of every project's Cargo.toml, so no
 # repository needs modifying; a repo's own .cargo/config.toml still wins.
-{ pkgs, lib, ... }:
 {
+  inputs,
+  pkgs,
+  lib,
+  ...
+}:
+{
+  # sccache from nixpkgs-unstable, not the hosts' stable nixpkgs: the server is
+  # shared by every client on the machine, whoever starts it first, and
+  # projects' dev shells (on unstable) start a newer one than stable ships. A
+  # client older than the running server fails every compile on a protocol
+  # error, so the user-wide client must keep up with unstable's.
+  home.packages = [
+    inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.sccache
+  ];
+
   home.sessionVariables = {
     RUSTC_WRAPPER = "sccache";
     SCCACHE_CACHE_SIZE = "32G";
