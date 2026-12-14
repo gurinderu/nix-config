@@ -8,6 +8,9 @@
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
     home-manager.url = "github:nix-community/home-manager/release-26.05";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
+    # Blaze's private nightly, from the rust-overlay revision in its release lock.
+    rust-overlay.url = "github:oxalica/rust-overlay/c7e9d512653a35ef4d5879c3df4d44d7b78d0e6d";
+    rust-overlay.inputs.nixpkgs.follows = "nixpkgs";
     nix-colors.url = "github:misterio77/nix-colors";
     nix-homebrew.url = "github:zhaofengli-wip/nix-homebrew";
     homebrew-core = {
@@ -116,6 +119,15 @@
       # cloud-vm consumes it via callPackage in hosts/cloud-vm/netbird.nix.
       packages.x86_64-linux.netbird = nixpkgs.legacyPackages.x86_64-linux.callPackage ./pkgs/netbird { };
       packages.x86_64-linux.rtk = nixpkgs.legacyPackages.x86_64-linux.callPackage ./pkgs/rtk { };
+
+      # Indexable's Rust compiler for cloud-vm (nixpkgs' blaze is a C++ library).
+      packages.x86_64-linux.blaze =
+        let
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+        in
+        pkgs.callPackage ./pkgs/blaze {
+          rust-bin = inputs.rust-overlay.lib.mkRustBin { } pkgs;
+        };
 
       # socktainer (Docker API over Apple Container) — repack of upstream's
       # prebuilt release binary; the mac host runs it as a launchd agent via

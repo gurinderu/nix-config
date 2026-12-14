@@ -71,6 +71,7 @@
         ''
       )
       inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi
+      inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.blaze
     ];
 
     # Default login user on Ubuntu cloud images.
