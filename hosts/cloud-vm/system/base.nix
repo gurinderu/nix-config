@@ -40,6 +40,7 @@
   };
 
   imports = [
+    ./blaze.nix
     ./mesh-ca.nix
     ./tailscale.nix
   ];
