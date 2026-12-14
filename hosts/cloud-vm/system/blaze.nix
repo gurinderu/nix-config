@@ -1,4 +1,4 @@
-# Ubuntu 24.04 restricts unprivileged user namespaces. Blaze's ra-jit forks
+# Ubuntu 24.04 restricts unprivileged user namespaces. blaze-engine forks
 # the sandbox before running build scripts, so it needs the exception, not
 # the launcher or the build scripts themselves.
 {
@@ -13,14 +13,14 @@ let
   profile = pkgs.writeText "blaze-ra-jit" ''
     abi <abi/4.0>,
 
-    profile blaze-ra-jit ${blaze}/libexec/blaze/ra-jit flags=(unconfined) {
+    profile blaze-ra-jit ${blaze}/libexec/blaze/blaze-engine flags=(unconfined) {
       userns,
     }
   '';
 in
 {
   systemd.services.blaze-apparmor = {
-    description = "Allow Blaze's ra-jit to create build script sandboxes";
+    description = "Allow blaze-engine to create build script sandboxes";
     wantedBy = [ "multi-user.target" ];
     after = [ "apparmor.service" ];
     environment.PATH = lib.mkForce config.cloudVm.servicePath;

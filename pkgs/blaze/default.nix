@@ -1,17 +1,16 @@
-# Last stable x86_64 Linux release with `blaze build`: 0.20261122.0 dropped
-# that command and the subsequent releases only ship ARM binaries.
+# Pin the std statics fix (indexable-inc/blaze#857) before `blaze build` was dropped.
 {
   lib,
   stdenv,
+  fetchFromGitHub,
   fetchurl,
-  autoPatchelfHook,
+  makeRustPlatform,
   makeWrapper,
   rust-bin,
 }:
 let
-  version = "0.20261027.0";
-  # Match the release's harness/toolchain and pins.txt. Blaze compiles std
-  # from source and builds proc macros for WASI.
+  rev = "c9f47102ab76b710970ab9b8d31b91dfaa078350";
+  # Match harness/toolchain. Blaze needs rust-src and supports WASI proc macros.
   date = "2026-10-27";
   host = "x86_64-unknown-linux-gnu";
   nightly = rust-bin.nightly.${date};
@@ -23,9 +22,7 @@ let
     url = "https://static.rust-lang.org/dist/${date}/channel-rust-nightly.toml";
     hash = "sha256-NPPZvwRkCgguVhMQ8/JYhGOX9M9korz+vOqW6/GOJXI=";
   };
-  # Blaze resolves cargo's real path to find the sysroot and reads rustup's
-  # manifests there to answer `rustc -vV`. rust-overlay symlinks cargo to a
-  # separate output and omits those records from its joined toolchain.
+  # Keep cargo and the rustup manifests Blaze reads for `rustc -vV` in one sysroot.
   rust = toolchain.overrideAttrs (old: {
     buildCommand = old.buildCommand + ''
       cp --remove-destination "$(realpath "$out/bin/cargo")" "$out/bin/cargo"
@@ -34,28 +31,46 @@ let
         > "$out/lib/rustlib/manifest-rustc-${host}"
     '';
   });
-in
-stdenv.mkDerivation {
-  pname = "blaze";
-  inherit version;
-
-  src = fetchurl {
-    url = "https://blaze-releases.ix.dev/v${version}/blaze-v${version}-${host}.tar.gz";
-    hash = "sha256-32HObYIWCHpA6YbU+EzyojBji94BTjhRngi1AoLpDl0=";
+  rustPlatform = makeRustPlatform {
+    cargo = rust;
+    rustc = rust;
   };
+in
+rustPlatform.buildRustPackage {
+  pname = "blaze";
+  version = "0.20261028.0";
 
-  nativeBuildInputs = [
-    autoPatchelfHook
-    makeWrapper
+  src = fetchFromGitHub {
+    owner = "indexable-inc";
+    repo = "blaze";
+    inherit rev;
+    hash = "sha256-lbFj9EvdxVe0TQbJv1Jc0sC4tAHmyFOwKKYHYy4E4os=";
+  };
+  cargoHash = "sha256-6b8PVP0xbyMMcRKST7YBxDiuyHPGanyNgbqWdZbwyN4=";
+
+  # Native Cranelift and WASI proc macros, without the dist profile's PGO and LLVM.
+  cargoBuildFlags = [
+    "-p"
+    "blaze-engine"
   ];
-  buildInputs = [ stdenv.cc.cc.lib ];
+  BLAZE_GIT_SHA = builtins.substring 0 7 rev;
+  nativeBuildInputs = [ makeWrapper ];
+  # Upstream's sandbox tests need user namespaces inside the build sandbox.
+  doCheck = false;
 
   # The launcher finds its helpers beside itself. Only blaze belongs on
   # the user's PATH; keep its nightly and C linker local to the wrapper.
   installPhase = ''
     runHook preInstall
-    install -Dt "$out/libexec/blaze" blaze blaze-proc-macro-srv cargo-blaze cargo-ra-jit ra-jit*
+    install -Dt "$out/libexec/blaze" target/${host}/release/{blaze,blaze-engine,blaze-rustc}
+    # Blaze looks under RUSTUP_HOME before downloading its own toolchain.
+    mkdir -p "$out/libexec/rustup/toolchains"
+    ln -s ${rust} "$out/libexec/rustup/toolchains/nightly-${date}-${host}"
+    # Blaze's WASM backend fails on pear_codegen (indexable-inc/blaze#1486).
+    # With the server off, rustc compiles build scripts and proc macros at load time.
     makeWrapper "$out/libexec/blaze/blaze" "$out/bin/blaze" \
+      --set RUSTUP_HOME "$out/libexec/rustup" \
+      --set-default BLAZE_PROC_MACRO_SERVER off \
       --prefix PATH : ${rust}/bin:${stdenv.cc}/bin
     runHook postInstall
   '';
@@ -63,13 +78,12 @@ stdenv.mkDerivation {
   meta = {
     description = "Incremental Rust compiler and build tool for Cargo projects";
     homepage = "https://ix.dev/blaze/";
-    changelog = "https://github.com/indexable-inc/blaze/releases/tag/v${version}";
+    changelog = "https://github.com/indexable-inc/blaze/blob/${rev}/CHANGELOG.md";
     license = with lib.licenses; [
       mit
       asl20
     ];
     mainProgram = "blaze";
     platforms = [ "x86_64-linux" ];
-    sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
   };
 }
