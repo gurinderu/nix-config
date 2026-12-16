@@ -56,6 +56,7 @@
   tailscaleProcs,
   extraTunExcludes ? [ ],
   extraBypassRules ? [ ],
+  earlyDnsRules ? [ ],
   extraDnsRules ? [ ],
   tunExtra ? { },
   cacheFilePath ? null,
@@ -273,6 +274,9 @@ in
         ];
         action = "reject";
       }
+    ]
+    ++ earlyDnsRules
+    ++ [
       {
         # Mesh/cluster-internal names. The loop question this rule shared with
         # the other `local` rules is answered for darwin — measured 2026-09-09

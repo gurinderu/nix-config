@@ -106,6 +106,18 @@ import ./sing-box-config.nix {
     # browser traffic to that same IP simply falls through to `final`.
   ];
 
+  earlyDnsRules = [
+    {
+      # With a TUN and no DHCP resolver, Darwin's local transport errors on TXT
+      # without sending a DNS reply. Refuse gRPC search-domain probes before
+      # the local rule so clients don't time out or cache NXDOMAIN for a peer.
+      domain_suffix = [ "fluence.nb" ];
+      query_type = [ "TXT" ];
+      action = "predefined";
+      rcode = "REFUSED";
+    }
+  ];
+
   extraDnsRules = [
     {
       # `local` measured non-looping through the pin on 2026-09-09 (see the
