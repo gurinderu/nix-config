@@ -49,9 +49,10 @@
   home = {
     # Claude Code from github:ryoppippi/nix-claude-code (see the flake input).
     # From numtide's llm-agents.nix: clauth (multi-account manager / usage
-    # monitor) and codegraph (semantic code-intelligence MCP for agents),
-    # plus the opencode and pi coding agents (for testing craft's review
-    # delivery in them; logins are done by hand). llm-agents keeps the 1.x
+    # monitor), codegraph (semantic code-intelligence MCP for agents),
+    # Antigravity CLI (agy) for personal Google accounts, Gemini CLI (gemini),
+    # and opencode and pi for testing craft's review delivery. Log in to
+    # each agent manually. llm-agents keeps the 1.x
     # line as `opencode` and ships 2.x as `opencode2` with a bin/opencode2, so
     # 2.x is linked in under the usual `opencode` name.
     # herdr comes from users/common/herdr.nix; the moshi-hook daemon finds it
@@ -61,6 +62,8 @@
       inputs.codex-cli-nix.packages.${pkgs.stdenv.hostPlatform.system}.default
       inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.clauth
       inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codegraph
+      inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.antigravity-cli
+      inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.gemini-cli
       (
         let
           opencode2 = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode2;
