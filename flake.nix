@@ -56,6 +56,13 @@
     # adds no nixpkgs lock node of its own.
     codex-cli-nix.url = "github:sadjow/codex-cli-nix";
     codex-cli-nix.inputs.nixpkgs.follows = "nixpkgs-unstable";
+    # opencode: taken straight from upstream (anomalyco/opencode) on cloud-vm,
+    # not from nixpkgs or llm-agents. Tracks upstream main, so it is newer than
+    # any released pin; it has no binary cache and builds locally. Follows our
+    # nixpkgs-unstable so it adds no nixpkgs lock node of its own.
+    # Advance with `nix flake update opencode`.
+    opencode.url = "github:anomalyco/opencode";
+    opencode.inputs.nixpkgs.follows = "nixpkgs-unstable";
     # system-manager (numtide): the root side of cloud-vm (systemConfigs.*,
     # hosts/cloud-vm/system), i.e. the systemd units standalone home-manager
     # cannot own. release-26.11 tracks our nixpkgs channel (main follows

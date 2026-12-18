@@ -695,6 +695,26 @@
         "type": "github"
       }
     },
+    "opencode": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797595518,
+        "narHash": "sha256-mLZzNeQ155fO0a4g3W+CFTlKskobnWgUiy1j/HoTDQg=",
+        "owner": "anomalyco",
+        "repo": "opencode",
+        "rev": "8703665154b50b13fbd6427a32cc740cd52b0f30",
+        "type": "github"
+      },
+      "original": {
+        "owner": "anomalyco",
+        "repo": "opencode",
+        "type": "github"
+      }
+    },
     "pre-commit-hooks": {
       "inputs": {
         "flake-compat": [
@@ -765,6 +785,7 @@
         "nix-homebrew": "nix-homebrew",
         "nixpkgs": "nixpkgs_5",
         "nixpkgs-unstable": "nixpkgs-unstable",
+        "opencode": "opencode",
         "rust-overlay": "rust-overlay_2",
         "sops-nix": "sops-nix",
         "system-manager": "system-manager"

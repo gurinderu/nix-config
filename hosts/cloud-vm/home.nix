@@ -48,13 +48,13 @@
 
   home = {
     # Claude Code from github:ryoppippi/nix-claude-code (see the flake input).
+    # opencode comes from the upstream flake (anomalyco/opencode, see the flake
+    # input), not from nixpkgs or llm-agents.
     # From numtide's llm-agents.nix: clauth (multi-account manager / usage
     # monitor), codegraph (semantic code-intelligence MCP for agents),
     # Antigravity CLI (agy) for personal Google accounts, Gemini CLI (gemini),
-    # and opencode and pi for testing craft's review delivery. Log in to
-    # each agent manually. llm-agents keeps the 1.x
-    # line as `opencode` and ships 2.x as `opencode2` with a bin/opencode2, so
-    # 2.x is linked in under the usual `opencode` name.
+    # and pi for testing craft's review delivery. Log in to each agent
+    # manually.
     # herdr comes from users/common/herdr.nix; the moshi-hook daemon finds it
     # on ~/.nix-profile/bin to follow agents by their herdr pane.
     packages = [
@@ -64,15 +64,7 @@
       inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codegraph
       inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.antigravity-cli
       inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.gemini-cli
-      (
-        let
-          opencode2 = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode2;
-        in
-        pkgs.runCommand "opencode-${opencode2.version}" { } ''
-          mkdir -p $out/bin
-          ln -s ${opencode2}/bin/opencode2 $out/bin/opencode
-        ''
-      )
+      inputs.opencode.packages.${pkgs.stdenv.hostPlatform.system}.opencode
       inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi
       inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.blaze
     ];
