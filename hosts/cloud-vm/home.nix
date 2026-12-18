@@ -269,8 +269,9 @@
   # hosts/cloud-vm/bootstrap.nix). The keys live only there: a client-side trusted-public-keys
   # is a restricted setting the daemon ignores, with a warning on every
   # command.
-  # Binary caches for the agent inputs: clauth/codegraph build from source, and
-  # cache.numtide.com only hits because llm-agents keeps its own nixpkgs pin.
+  # Binary cache for the agent inputs: clauth/codegraph come from llm-agents'
+  # own nixpkgs pin and may build locally (the numtide cache is no longer
+  # configured).
   nix = {
     package = pkgs.nix;
     settings = {
@@ -279,7 +280,6 @@
         "flakes"
       ];
       extra-substituters = [
-        "https://cache.numtide.com"
         "https://ryoppippi.cachix.org"
       ];
     };

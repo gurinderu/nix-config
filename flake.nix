@@ -47,8 +47,8 @@
     # llm-agents.nix (numtide): packaged AI-agent tooling; we take clauth and
     # codegraph from it on cloud-vm. Deliberately NOT on `follows`: upstream
     # tracks nixpkgs-unstable and warns that a stable branch like ours will
-    # break, and its binary cache (cache.numtide.com, configured in
-    # hosts/cloud-vm/home.nix) only hits with its own pin.
+    # break. Its binary cache is no longer configured, so these packages may
+    # build locally.
     # Advance with `nix flake update llm-agents`.
     llm-agents.url = "github:numtide/llm-agents.nix";
     # codex-cli-nix: OpenAI's Codex CLI, used on cloud-vm. Follows our

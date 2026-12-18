@@ -136,8 +136,8 @@ nix_conf() {
   if write_root_file /etc/nix/nix.conf <<'NIXCONF'; then
 build-users-group = nixbld
 experimental-features = nix-command flakes
-extra-trusted-substituters = https://cache.numtide.com https://ryoppippi.cachix.org
-extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g= ryoppippi.cachix.org-1:b2LbtWNvJeL/qb1B6TYOMK+apaCps4SCbzlPRfSQIms=
+extra-trusted-substituters = https://ryoppippi.cachix.org
+extra-trusted-public-keys = ryoppippi.cachix.org-1:b2LbtWNvJeL/qb1B6TYOMK+apaCps4SCbzlPRfSQIms=
 NIXCONF
     sudo systemctl restart nix-daemon
     info "restarted nix-daemon"
