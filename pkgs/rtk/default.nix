@@ -21,8 +21,9 @@
 #     member and is not built.
 #   * build.rs only concatenates src/filters/*.toml into OUT_DIR at compile
 #     time (no network), so it is reproducible in the sandbox.
-#   * rusqlite is pulled with the `bundled` feature: it compiles a vendored
-#     SQLite in C, needing only the stdenv cc (no system sqlite / pkg-config).
+#   * rusqlite asks for the `bundled` feature, but nixpkgs' cargoSetupHook
+#     forces libsqlite3-sys to use pkg-config, so sqlite and pkg-config are
+#     build inputs.
 #   * ureq uses rustls, so no OpenSSL / Security-framework wiring is required.
 #
 # Bump: `nix run .#rtk.updateScript` from the repo root (nix-update against
@@ -34,6 +35,8 @@
   fetchFromGitHub,
   writeShellApplication,
   nix-update,
+  pkg-config,
+  sqlite,
 }:
 rustPlatform.buildRustPackage rec {
   pname = "rtk";
@@ -50,6 +53,12 @@ rustPlatform.buildRustPackage rec {
 
   # The Apache-2.0 `rtk-oss` edition; see the header.
   buildNoDefaultFeatures = true;
+
+  # nixpkgs 26.11's cargoSetupHook exports LIBSQLITE3_SYS_USE_PKG_CONFIG=1,
+  # so libsqlite3-sys ignores rusqlite's `bundled` feature and asks pkg-config
+  # for a system sqlite3. Provide both instead of fighting the hook.
+  nativeBuildInputs = [ pkg-config ];
+  buildInputs = [ sqlite ];
 
   # Upstream tests shell out to real tooling (git, the rtk binary, etc.), which
   # is unavailable / non-deterministic in the sandbox. Building the binary is
