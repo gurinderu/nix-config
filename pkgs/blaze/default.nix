@@ -2,8 +2,9 @@
 {
   lib,
   stdenv,
-  fetchFromGitHub,
   fetchurl,
+  pkg-config,
+  zstd,
   makeRustPlatform,
   makeWrapper,
   rust-bin,
@@ -40,11 +41,12 @@ rustPlatform.buildRustPackage {
   pname = "blaze";
   version = "0.20261028.0";
 
-  src = fetchFromGitHub {
-    owner = "indexable-inc";
-    repo = "blaze";
-    inherit rev;
-    hash = "sha256-lbFj9EvdxVe0TQbJv1Jc0sC4tAHmyFOwKKYHYy4E4os=";
+  # The tree carries literal /nix/store paths (bench logs, a narinfo fixture),
+  # which a fixed-output derivation may not reference. Fetching the compressed
+  # tarball keeps those strings inside the archive; it is unpacked in the build.
+  src = fetchurl {
+    url = "https://github.com/indexable-inc/blaze/archive/${rev}.tar.gz";
+    hash = "sha256-FXJQAypKXayNXJWKWupTv5vu2OdSpijT3tRuX9Bz2Mc=";
   };
   cargoHash = "sha256-6b8PVP0xbyMMcRKST7YBxDiuyHPGanyNgbqWdZbwyN4=";
 
@@ -54,7 +56,17 @@ rustPlatform.buildRustPackage {
     "blaze-engine"
   ];
   BLAZE_GIT_SHA = builtins.substring 0 7 rev;
-  nativeBuildInputs = [ makeWrapper ];
+  nativeBuildInputs = [
+    makeWrapper
+    pkg-config
+  ];
+  buildInputs = [ zstd ];
+  # nixpkgs' cargo hook points JEMALLOC_OVERRIDE at a sentinel, which makes
+  # tikv-jemalloc-sys link a system jemalloc without the `_rjem_` prefix blaze
+  # was compiled against. Unset it so the bundled jemalloc is built with it.
+  preBuild = ''
+    unset JEMALLOC_OVERRIDE
+  '';
   # Upstream's sandbox tests need user namespaces inside the build sandbox.
   doCheck = false;
 
