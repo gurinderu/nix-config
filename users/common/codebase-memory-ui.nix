@@ -78,7 +78,7 @@ in
   };
 
   config = lib.mkMerge [
-    (lib.mkIf pkgs.stdenv.isDarwin {
+    (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
       launchd.agents.codebase-memory-ui = {
         enable = true;
         config = {
@@ -115,7 +115,7 @@ in
         };
       };
     })
-    (lib.mkIf pkgs.stdenv.isLinux {
+    (lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       systemd.user.services.codebase-memory-ui = {
         Unit.Description = "codebase-memory-mcp graph UI (127.0.0.1:${toString port})";
         Service = {

@@ -47,7 +47,7 @@
   # toolchain references any more. A path already collected is substituted
   # back if a cache has it, else reported: reinstall that toolchain. Never
   # fails activation; a no-op without ~/.rustup.
-  home.activation.rustupToolchainGcRoots = lib.mkIf pkgs.stdenv.isLinux (
+  home.activation.rustupToolchainGcRoots = lib.mkIf pkgs.stdenv.hostPlatform.isLinux (
     lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       rustupToolchains="''${RUSTUP_HOME:-$HOME/.rustup}/toolchains"
       rustupRoots="''${XDG_STATE_HOME:-$HOME/.local/state}/nix/gcroots/rustup"
@@ -96,7 +96,7 @@
     # Third-party crates are effectively never stepped through in a debugger.
     debug = false
   ''
-  + lib.optionalString pkgs.stdenv.isDarwin ''
+  + lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
 
     [build]
     # Darwin only (in practice: the fanless M2 Air, the only darwin host —

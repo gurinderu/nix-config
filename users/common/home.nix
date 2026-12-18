@@ -28,7 +28,7 @@ in
   # zsh.nix dropped the plugin on Linux: that cache dir comes first in
   # fpath, so the stale copy would shadow podman's completion. Linux only;
   # the Mac keeps the plugin and its cache.
-  home.activation.dropOmzDockerCompletion = lib.mkIf pkgs.stdenv.isLinux (
+  home.activation.dropOmzDockerCompletion = lib.mkIf pkgs.stdenv.hostPlatform.isLinux (
     lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       run rm -f "$HOME/.cache/oh-my-zsh/completions/_docker"
     ''

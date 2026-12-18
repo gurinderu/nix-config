@@ -65,8 +65,8 @@ stdenv.mkDerivation {
   # (zlib). autoPatchelfHook rewrites the NEEDED entries against these; without
   # them on buildInputs it aborts with "could not satisfy dependency". Darwin
   # needs neither the hook nor the libs.
-  nativeBuildInputs = lib.optionals stdenv.isLinux [ autoPatchelfHook ];
-  buildInputs = lib.optionals stdenv.isLinux [
+  nativeBuildInputs = lib.optionals stdenv.hostPlatform.isLinux [ autoPatchelfHook ];
+  buildInputs = lib.optionals stdenv.hostPlatform.isLinux [
     stdenv.cc.cc.lib
     zlib
   ];

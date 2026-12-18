@@ -42,7 +42,7 @@ let
   # Upstream's state dir: $XDG_STATE_HOME/moshi on linux, Application
   # Support on darwin. `pair` writes host.json there and nothing else does.
   hostJson =
-    if pkgs.stdenv.isDarwin then
+    if pkgs.stdenv.hostPlatform.isDarwin then
       "${config.home.homeDirectory}/Library/Application Support/Moshi/host.json"
     else
       "${config.xdg.stateHome}/moshi/host.json";
@@ -111,7 +111,7 @@ in
             fi
           '';
     }
-    (lib.mkIf pkgs.stdenv.isDarwin {
+    (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
       launchd.agents.moshi-hook = {
         enable = true;
         config = {
@@ -148,7 +148,7 @@ in
         };
       };
     })
-    (lib.mkIf pkgs.stdenv.isLinux {
+    (lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       systemd.user.services.moshi-hook = {
         Unit = {
           Description = "Moshi hook daemon (agent hooks bridge, gateway 127.0.0.1:24543)";
