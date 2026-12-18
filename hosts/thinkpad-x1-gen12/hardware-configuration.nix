@@ -32,8 +32,6 @@
     "quiet"
   ];
   boot.consoleLogLevel = 0;
-  boot.initrd.verbose = false;
-  boot.initrd.systemd.enable = true;
 
   fileSystems."/" = {
     device = "/dev/disk/by-uuid/95af3153-f793-47ed-a7e1-8e1487aad959";

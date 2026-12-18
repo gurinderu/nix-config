@@ -2,11 +2,11 @@
   description = "System flake";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    nix-darwin.url = "github:LnL7/nix-darwin/nix-darwin-26.05";
+    nix-darwin.url = "github:LnL7/nix-darwin/nix-darwin-26.11";
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
-    home-manager.url = "github:nix-community/home-manager/release-26.05";
+    home-manager.url = "github:nix-community/home-manager/release-26.11";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     # Blaze's private nightly, from the rust-overlay revision in its release lock.
     rust-overlay.url = "github:oxalica/rust-overlay/c7e9d512653a35ef4d5879c3df4d44d7b78d0e6d";
@@ -58,9 +58,9 @@
     codex-cli-nix.inputs.nixpkgs.follows = "nixpkgs-unstable";
     # system-manager (numtide): the root side of cloud-vm (systemConfigs.*,
     # hosts/cloud-vm/system), i.e. the systemd units standalone home-manager
-    # cannot own. release-26.05 is the branch that accepts our nixpkgs (main
-    # refuses 26.05). Advance with `nix flake update system-manager`.
-    system-manager.url = "github:numtide/system-manager/release-26.05";
+    # cannot own. release-26.11 tracks our nixpkgs channel (main follows
+    # nixos-unstable). Advance with `nix flake update system-manager`.
+    system-manager.url = "github:numtide/system-manager/release-26.11";
     system-manager.inputs.nixpkgs.follows = "nixpkgs";
     # warpify: zellij plugin + CLI for binding clients to tabs. Provides
     # homeManagerModules.default, imported by hosts/cloud-vm/home.nix only.

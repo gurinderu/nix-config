@@ -17,7 +17,7 @@ Nix is assumed installed; flakes need not be enabled yet.
 Mac (needs the sops age key at `~/.config/sops/age/keys.txt` first):
 
 ```
-sudo nix --extra-experimental-features 'nix-command flakes' run github:nix-darwin/nix-darwin/nix-darwin-26.05#darwin-rebuild -- switch --flake github:gurinderu/nix-config#mac_aarch64
+sudo nix --extra-experimental-features 'nix-command flakes' run github:nix-darwin/nix-darwin/nix-darwin-26.11#darwin-rebuild -- switch --flake github:gurinderu/nix-config#mac_aarch64
 ```
 
 Thinkpad (NixOS; `hardware-configuration.nix` is in the repo, and sops

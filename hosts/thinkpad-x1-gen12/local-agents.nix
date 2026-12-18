@@ -528,38 +528,31 @@ in
       package = pkgs.callPackage "${inputs.nixpkgs-unstable}/pkgs/by-name/ll/llama-cpp/package.nix" {
         vulkanSupport = true;
       };
-      host = "127.0.0.1";
-      port = llamaPort;
-      inherit model;
-      extraFlags = [
-        "--alias"
-        "local"
+      settings = {
+        host = "127.0.0.1";
+        port = llamaPort;
+        inherit model;
+        alias = "local";
         # The GGUF's Inkling chat template, which carries tool calling;
         # llama.cpp's Inkling parser (common/parsers/inkling.cpp) turns its
         # <|content_invoke_tool_json|> blocks back into OpenAI tool_calls and
         # its thinking blocks into reasoning_content.
-        "--jinja"
-        "--ctx-size"
-        (toString (slots * contextSize))
-        "--n-gpu-layers"
-        "99"
+        jinja = true;
+        ctx-size = slots * contextSize;
+        n-gpu-layers = 99;
         # Concurrent agents share one KV pool, so a busy slot can use idle
         # slots' space instead of each getting a fixed half.
-        "--parallel"
-        (toString slots)
-        "--kv-unified"
+        parallel = slots;
+        kv-unified = true;
         # q8_0 KV needs flash attention; it halves the cache (f16 would be
         # ~2.4 GiB at 64k), which counts inside a 23.3 GiB GPU heap that also
         # holds ~16.4 GiB of weights. Vulkan's flash attention takes q8_0 K/V
         # for this model too, but not Inkling's relative-position bias as an
         # index, so llama.cpp expands that into a dense mask per head, sized
         # by the ubatch (below).
-        "--flash-attn"
-        "on"
-        "--cache-type-k"
-        "q8_0"
-        "--cache-type-v"
-        "q8_0"
+        flash-attn = "on";
+        cache-type-k = "q8_0";
+        cache-type-v = "q8_0";
         # Upstream's sampling: temperature 1.0 in Thinking Machines'
         # generation_config.json, and 1.0 / top-p 1.0 / top-k 0 / min-p 0 in
         # Unsloth's Inkling 2 Mini guide (unsloth.ai/docs/models/inkling-2-mini)
@@ -567,24 +560,18 @@ in
         # GGUF's own defaults, which llama-server would otherwise apply, say
         # top-k 50, which neither source does. Requests that set their own
         # values override these.
-        "--temp"
-        "1.0"
-        "--top-p"
-        "1.0"
-        "--top-k"
-        "0"
-        "--min-p"
-        "0"
+        temp = "1.0";
+        top-p = "1.0";
+        top-k = 0;
+        min-p = 0;
         # At the default 512-token ubatch that mask made a ~7.0 GB compute
         # buffer at 64k, and startup failed out of device memory on the Arc;
         # llama-fit-params on the laptop fits 256. If it still fails at run
         # time, 128 is the fallback.
-        "--ubatch-size"
-        "256"
+        ubatch-size = 256;
         # The P-cores; with every layer offloaded the CPU mostly waits anyway.
-        "--threads"
-        "6"
-      ];
+        threads = 6;
+      };
     };
     # Mesa's shader cache otherwise falls back to the DynamicUser's home, "/"
     # (read-only), and every start recompiles the Vulkan pipelines. The
