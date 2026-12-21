@@ -1,0 +1,665 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "meridian/claude-opus-5-5",
+  "agents": {
+    "title": { "model": "meridian/claude-haiku-5-5" },
+    "summary": { "model": "meridian/claude-haiku-5-5" },
+    "explore": { "model": "meridian/claude-haiku-5-5" },
+    "general": { "model": "meridian/claude-sonnet-5-5" }
+  },
+  "compaction": { "auto": true, "buffer": "15%", "keep": { "tokens": 15000 } },
+  "tool_output": { "max_lines": 2000, "max_bytes": 51200 },
+  "warming": {
+    "prompt": "Do not perform any work. Reply with exactly: OK",
+    "interval": "auto",
+    "duration": "30 minutes"
+  },
+  "providers": {
+    "fluence": {
+      "name": "Fluence",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "@@fluence_base_url@@",
+        "apiKey": "@@fluence_api_key@@"
+      },
+      "body": {
+        "zdr": true
+      },
+      "models": {
+        "anthropic/claude-haiku-5.5": {
+          "modelID": "anthropic/claude-haiku-5.5",
+          "name": "Anthropic: Claude Haiku 5.5",
+          "limit": {
+            "context": 70000,
+            "output": 8192
+          },
+          "capabilities": {
+            "tools": true,
+            "reasoning": {
+              "supported": true
+            },
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          }
+        },
+        "deepseek/deepseek-chat": {
+          "modelID": "deepseek/deepseek-chat",
+          "name": "DeepSeek: DeepSeek V3",
+          "limit": {
+            "context": 114688,
+            "output": 8192
+          },
+          "capabilities": {
+            "tools": true,
+            "reasoning": {
+              "supported": false
+            },
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          }
+        },
+        "deepseek/deepseek-chat-v3-0324": {
+          "modelID": "deepseek/deepseek-chat-v3-0324",
+          "name": "DeepSeek: DeepSeek V3 0324",
+          "limit": {
+            "context": 114688,
+            "output": 8192
+          },
+          "capabilities": {
+            "tools": true,
+            "reasoning": {
+              "supported": false
+            },
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          }
+        },
+        "deepseek/deepseek-chat-v3.1": {
+          "modelID": "deepseek/deepseek-chat-v3.1",
+          "name": "DeepSeek: DeepSeek V3.1",
+          "limit": {
+            "context": 114688,
+            "output": 8192
+          },
+          "capabilities": {
+            "tools": true,
+            "reasoning": {
+              "supported": true
+            },
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          }
+        },
+        "deepseek/deepseek-v3.1-terminus": {
+          "modelID": "deepseek/deepseek-v3.1-terminus",
+          "name": "DeepSeek: DeepSeek V3.1 Terminus",
+          "limit": {
+            "context": 89600,
+            "output": 8192
+          },
+          "capabilities": {
+            "tools": true,
+            "reasoning": {
+              "supported": true
+            },
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          }
+        },
+        "deepseek/deepseek-v3.2": {
+          "modelID": "deepseek/deepseek-v3.2",
+          "name": "DeepSeek: DeepSeek V3.2",
+          "limit": {
+            "context": 114688,
+            "output": 8192
+          },
+          "capabilities": {
+            "tools": true,
+            "reasoning": {
+              "supported": true
+            },
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          }
+        },
+        "deepseek/deepseek-v3.2-exp": {
+          "modelID": "deepseek/deepseek-v3.2-exp",
+          "name": "DeepSeek: DeepSeek V3.2 Exp",
+          "limit": {
+            "context": 114688,
+            "output": 8192
+          },
+          "capabilities": {
+            "tools": true,
+            "reasoning": {
+              "supported": true
+            },
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          }
+        },
+        "deepseek/deepseek-v4-flash": {
+          "modelID": "deepseek/deepseek-v4-flash",
+          "name": "DeepSeek: DeepSeek V4 Flash 0423",
+          "limit": {
+            "context": 734003,
+            "output": 8192
+          },
+          "capabilities": {
+            "tools": true,
+            "reasoning": {
+              "supported": true
+            },
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          }
+        },
+        "deepseek/deepseek-v4-flash-0731": {
+          "modelID": "deepseek/deepseek-v4-flash-0731",
+          "name": "DeepSeek: DeepSeek V4 Flash 0731",
+          "limit": {
+            "context": 734003,
+            "output": 8192
+          },
+          "capabilities": {
+            "tools": true,
+            "reasoning": {
+              "supported": true
+            },
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          }
+        },
+        "deepseek/deepseek-v4-flash-vision-exp": {
+          "modelID": "deepseek/deepseek-v4-flash-vision-exp",
+          "name": "DeepSeek: DeepSeek V4 Flash Vision Exp",
+          "limit": {
+            "context": 734003,
+            "output": 8192
+          },
+          "capabilities": {
+            "tools": true,
+            "reasoning": {
+              "supported": true
+            },
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          }
+        },
+        "deepseek/deepseek-v4-pro": {
+          "modelID": "deepseek/deepseek-v4-pro",
+          "name": "DeepSeek: DeepSeek V4 Pro 0423",
+          "limit": {
+            "context": 700000,
+            "output": 8192
+          },
+          "capabilities": {
+            "tools": true,
+            "reasoning": {
+              "supported": true
+            },
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          }
+        },
+        "deepseek/deepseek-v4-pro-0813": {
+          "modelID": "deepseek/deepseek-v4-pro-0813",
+          "name": "DeepSeek: DeepSeek V4 Pro 0813",
+          "limit": {
+            "context": 734003,
+            "output": 8192
+          },
+          "capabilities": {
+            "tools": true,
+            "reasoning": {
+              "supported": true
+            },
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          }
+        },
+        "deepseek/deepseek-v4.1-flash": {
+          "modelID": "deepseek/deepseek-v4.1-flash",
+          "name": "DeepSeek: DeepSeek V4.1 Flash",
+          "limit": {
+            "context": 734003,
+            "output": 8192
+          },
+          "capabilities": {
+            "tools": true,
+            "reasoning": {
+              "supported": true
+            },
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          }
+        },
+        "deepseek/deepseek-v4.1-flash-1017": {
+          "modelID": "deepseek/deepseek-v4.1-flash-1017",
+          "name": "DeepSeek: DeepSeek V4.1 Flash 1017",
+          "limit": {
+            "context": 734003,
+            "output": 8192
+          },
+          "capabilities": {
+            "tools": true,
+            "reasoning": {
+              "supported": true
+            },
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          }
+        },
+        "openai/gpt-4.1-mini": {
+          "modelID": "openai/gpt-4.1-mini",
+          "name": "OpenAI: GPT-4.1 Mini",
+          "limit": {
+            "context": 733303,
+            "output": 8192
+          },
+          "capabilities": {
+            "tools": true,
+            "reasoning": {
+              "supported": false
+            },
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          }
+        },
+        "openai/gpt-4.1-nano": {
+          "modelID": "openai/gpt-4.1-nano",
+          "name": "OpenAI: GPT-4.1 Nano",
+          "limit": {
+            "context": 733303,
+            "output": 8192
+          },
+          "capabilities": {
+            "tools": true,
+            "reasoning": {
+              "supported": false
+            },
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          }
+        },
+        "openai/gpt-4o-mini": {
+          "modelID": "openai/gpt-4o-mini",
+          "name": "OpenAI: GPT-4o-mini",
+          "limit": {
+            "context": 89600,
+            "output": 8192
+          },
+          "capabilities": {
+            "tools": true,
+            "reasoning": {
+              "supported": false
+            },
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          }
+        },
+        "openai/gpt-5-nano": {
+          "modelID": "openai/gpt-5-nano",
+          "name": "OpenAI: GPT-5 Nano",
+          "limit": {
+            "context": 280000,
+            "output": 8192
+          },
+          "capabilities": {
+            "tools": true,
+            "reasoning": {
+              "supported": true
+            },
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          }
+        },
+        "openai/gpt-5.4-nano": {
+          "modelID": "openai/gpt-5.4-nano",
+          "name": "OpenAI: GPT-5.4 Nano",
+          "limit": {
+            "context": 280000,
+            "output": 8192
+          },
+          "capabilities": {
+            "tools": true,
+            "reasoning": {
+              "supported": true
+            },
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          }
+        },
+        "openai/gpt-5.6-luna": {
+          "modelID": "openai/gpt-5.6-luna",
+          "name": "OpenAI: GPT-5.6 Luna",
+          "limit": {
+            "context": 735000,
+            "output": 8192
+          },
+          "capabilities": {
+            "tools": true,
+            "reasoning": {
+              "supported": true
+            },
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          }
+        },
+        "openai/gpt-6-luna": {
+          "modelID": "openai/gpt-6-luna",
+          "name": "OpenAI: GPT-6 Luna",
+          "limit": {
+            "context": 735000,
+            "output": 8192
+          },
+          "capabilities": {
+            "tools": true,
+            "reasoning": {
+              "supported": true
+            },
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          }
+        },
+        "openai/gpt-oss-120b": {
+          "modelID": "openai/gpt-oss-120b",
+          "name": "OpenAI: gpt-oss-120b",
+          "limit": {
+            "context": 91750,
+            "output": 8192
+          },
+          "capabilities": {
+            "tools": true,
+            "reasoning": {
+              "supported": true
+            },
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          }
+        },
+        "openai/gpt-oss-20b": {
+          "modelID": "openai/gpt-oss-20b",
+          "name": "OpenAI: gpt-oss-20b",
+          "limit": {
+            "context": 91750,
+            "output": 8192
+          },
+          "capabilities": {
+            "tools": true,
+            "reasoning": {
+              "supported": true
+            },
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          }
+        },
+        "openai/gpt-oss-safeguard-20b": {
+          "modelID": "openai/gpt-oss-safeguard-20b",
+          "name": "OpenAI: gpt-oss-safeguard-20b",
+          "limit": {
+            "context": 91750,
+            "output": 8192
+          },
+          "capabilities": {
+            "tools": true,
+            "reasoning": {
+              "supported": true
+            },
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          }
+        }
+      }
+    },
+    "meridian": {
+      "name": "Meridian Hub",
+      "canonical": "anthropic",
+      "settings": {
+        "baseURL": "@@meridian_base_url@@",
+        "apiKey": "@@meridian_api_key@@"
+      },
+      "models": {
+        "claude-sonnet-5-5": {
+          "name": "claude-sonnet-5-5",
+          "modelID": "claude-sonnet-5-5"
+        },
+        "claude-sonnet-5": {
+          "name": "claude-sonnet-5",
+          "modelID": "claude-sonnet-5"
+        },
+        "claude-sonnet-4-6": {
+          "name": "claude-sonnet-4-6",
+          "modelID": "claude-sonnet-4-6"
+        },
+        "claude-opus-5-5": {
+          "name": "claude-opus-5-5",
+          "modelID": "claude-opus-5-5",
+          "limit": { "context": 1000000, "input": 1000000 }
+        },
+        "claude-opus-5": {
+          "name": "claude-opus-5",
+          "modelID": "claude-opus-5"
+        },
+        "claude-opus-4-6": {
+          "name": "claude-opus-4-6",
+          "modelID": "claude-opus-4-6"
+        },
+        "claude-opus-4-7": {
+          "name": "claude-opus-4-7",
+          "modelID": "claude-opus-4-7"
+        },
+        "claude-opus-4-8": {
+          "name": "claude-opus-4-8",
+          "modelID": "claude-opus-4-8"
+        },
+        "claude-fable-5-2": {
+          "name": "claude-fable-5-2",
+          "modelID": "claude-fable-5-2"
+        },
+        "claude-fable-5-1": {
+          "name": "claude-fable-5-1",
+          "modelID": "claude-fable-5-1"
+        },
+        "claude-fable-5": {
+          "name": "claude-fable-5",
+          "modelID": "claude-fable-5"
+        },
+        "claude-haiku-5-5": {
+          "name": "claude-haiku-5-5",
+          "modelID": "claude-haiku-5-5"
+        },
+        "claude-haiku-4-5": {
+          "name": "claude-haiku-4-5",
+          "modelID": "claude-haiku-4-5"
+        },
+        "gpt-6.2-sol": {
+          "name": "gpt-6.2-sol",
+          "modelID": "gpt-6.2-sol",
+          "package": "@opencode/ai/providers/openai-compatible/responses"
+        },
+        "gpt-6.2-astra": {
+          "name": "gpt-6.2-astra",
+          "modelID": "gpt-6.2-astra",
+          "limit": { "context": 1050000, "input": 922000, "output": 128000 },
+          "package": "@opencode/ai/providers/openai-compatible/responses"
+        },
+        "gpt-6.1-terra": {
+          "name": "gpt-6.1-terra",
+          "modelID": "gpt-6.1-terra",
+          "package": "@opencode/ai/providers/openai-compatible/responses"
+        },
+        "gpt-6.1-sol": {
+          "name": "gpt-6.1-sol",
+          "modelID": "gpt-6.1-sol",
+          "package": "@opencode/ai/providers/openai-compatible/responses"
+        },
+        "gpt-6-astra": {
+          "name": "gpt-6-astra",
+          "modelID": "gpt-6-astra",
+          "package": "@opencode/ai/providers/openai-compatible/responses"
+        },
+        "gpt-6-sol": {
+          "name": "gpt-6-sol",
+          "modelID": "gpt-6-sol",
+          "package": "@opencode/ai/providers/openai-compatible/responses"
+        },
+        "gpt-6-luna": {
+          "name": "gpt-6-luna",
+          "modelID": "gpt-6-luna",
+          "package": "@opencode/ai/providers/openai-compatible/responses"
+        },
+        "gpt-5.6-sol": {
+          "name": "gpt-5.6-sol",
+          "modelID": "gpt-5.6-sol",
+          "package": "@opencode/ai/providers/openai-compatible/responses"
+        },
+        "gpt-5.6-terra": {
+          "name": "gpt-5.6-terra",
+          "modelID": "gpt-5.6-terra",
+          "package": "@opencode/ai/providers/openai-compatible/responses"
+        },
+        "gpt-5.6-luna": {
+          "name": "gpt-5.6-luna",
+          "modelID": "gpt-5.6-luna",
+          "package": "@opencode/ai/providers/openai-compatible/responses"
+        },
+        "glm-5.4": {
+          "name": "glm-5.4",
+          "modelID": "glm-5.4"
+        },
+        "glm-5.3": {
+          "name": "glm-5.3",
+          "modelID": "glm-5.3"
+        },
+        "glm-5.3-flash": {
+          "name": "glm-5.3-flash",
+          "modelID": "glm-5.3-flash"
+        },
+        "glm-5.2": {
+          "name": "glm-5.2",
+          "modelID": "glm-5.2"
+        },
+        "glm-5.1": {
+          "name": "glm-5.1",
+          "modelID": "glm-5.1"
+        },
+        "glm-5": {
+          "name": "glm-5",
+          "modelID": "glm-5"
+        },
+        "glm-5-turbo": {
+          "name": "glm-5-turbo",
+          "modelID": "glm-5-turbo"
+        },
+        "glm-4.7": {
+          "name": "glm-4.7",
+          "modelID": "glm-4.7"
+        },
+        "stealth/ox-alpha": {
+          "name": "stealth/ox-alpha",
+          "modelID": "stealth/ox-alpha"
+        }
+      }
+    }
+  },
+  "plugins": [
+    "git+https://github.com/gurinderu/craft#opencode-v0.68.0"
+  ]
+}

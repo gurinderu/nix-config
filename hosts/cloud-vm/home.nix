@@ -23,6 +23,9 @@
     # Fluence mesh root CA decrypted by sops; system-manager's root units
     # (./system/mesh-ca.nix) put it into the system trust store.
     ./mesh-ca.nix
+    # OpenCode's global config, from ./opencode.json.in with the provider
+    # URLs and keys substituted from sops.
+    ./opencode.nix
     # Fluence cargo registry token from sops as ~/.cargo/credentials.toml.
     ./cargo-registry.nix
     # Rootless podman for ubuntu, Docker-compatible (`docker`, `docker
