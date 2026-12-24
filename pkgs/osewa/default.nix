@@ -34,15 +34,15 @@
   gawk,
 }:
 let
-  version = "0.1.0";
+  version = "0.1.9";
   sources = {
     aarch64-darwin = {
       asset = "osewa-darwin-arm64.gz";
-      hash = "sha256-OhJb+ZcsoiaipLOi6bwoBvVsDyw+pvu5bs8Dn2hfgAk=";
+      hash = "sha256-Gpnw3xOe6QAzhMLbRLcpOKy6AtJfgpCNwZFV768nM0A=";
     };
     x86_64-linux = {
       asset = "osewa-linux-amd64.gz";
-      hash = "sha256-jH6Q/6qM7QlYIWwh5wjIeLvW3m6nOwk4L4bXOiqTovM=";
+      hash = "sha256-wRqWs3hiHQ21rovN44zL3Qyci6BacGvtC6W8ef1rsBI=";
     };
   };
   system = stdenvNoCC.hostPlatform.system;
