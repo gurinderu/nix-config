@@ -38,13 +38,13 @@
 }:
 rustPlatform.buildRustPackage {
   pname = "infinity";
-  version = "0.2.0-unstable-2026-11-05";
+  version = "0.2.0-unstable-2026-12-21";
 
   src = fetchFromGitHub {
     owner = "hydro-project";
     repo = "infinity";
-    rev = "e1a3e4b36e5f6143e03a59a7ad86e1abacfd22e8";
-    hash = "sha256-FchPEeywVkfF0oJ4VBNhqtp+tMZ4QvIoP4qzBQX/cZA=";
+    rev = "f0667f36ca65248183ea939caea84e673a6da531";
+    hash = "sha256-C2iOkH4eO4fhR4yneB488ilaQ61kcRbMvti/39koh5E=";
   };
 
   cargoLock.lockFile = ./Cargo.lock;
