@@ -66,23 +66,23 @@
   gnused,
 }:
 let
-  version = "0.81.4";
+  version = "0.86.0";
   baseUrl = "https://github.com/netbirdio/netbird/releases/download/v${version}";
 
   cli = fetchurl {
     url = "${baseUrl}/netbird_${version}_darwin_arm64.tar.gz";
-    hash = "sha256-RZeC5pZ73LOllzSk2jfJ931uCFsoA5sFAQOaGny9Cq4=";
+    hash = "sha256-smNqhQhU2hDMdXcBlSmN5x64WXonLUm4J8nAM0x/Eqc=";
   };
 
   ui = fetchurl {
     url = "${baseUrl}/netbird-ui_${version}_darwin_arm64_signed.zip";
-    hash = "sha256-Pcc6vxKWfxX4L0w4AlKvWuVzsGtgXcAPMKDCk+qs5Vs=";
+    hash = "sha256-l+JCd9eRXlFLYVBA2dWl0/tu07eiA/1tfp+iMIZiM5c=";
   };
 
   # Declared THIRD on purpose: the update script finds hashes by position.
   cliLinux = fetchurl {
     url = "${baseUrl}/netbird_${version}_linux_amd64.tar.gz";
-    hash = "sha256-6bPX45ZYTdwlE9ULyRaP5LaonBpScwjB5RMxx6HmcWU=";
+    hash = "sha256-Fs+nwMlsN2q7TMeXzpl17gaZMgcJteIkSrCCA/z5MzI=";
   };
 
   darwin = stdenvNoCC.mkDerivation {
