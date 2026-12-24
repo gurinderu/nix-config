@@ -30,18 +30,18 @@
   gawk,
 }:
 let
-  version = "0.12.1";
+  version = "0.13.0";
   base = "https://github.com/DeusData/codebase-memory-mcp/releases/download/v${version}";
 
   # -ui asset per platform.
   sources = {
     aarch64-darwin = {
       asset = "codebase-memory-mcp-ui-darwin-arm64.tar.gz";
-      hash = "sha256-m/y+OEFLR5aaPh0cGZn1NXQJOHyG+j0kIhtUWCZ2YNI=";
+      hash = "sha256-xOyInAK20AIXMJCsEu3U5AcBhrCTdWUL30Iza+Ywk7o=";
     };
     x86_64-linux = {
       asset = "codebase-memory-mcp-ui-linux-amd64.tar.gz";
-      hash = "sha256-hFMBUUXwcsG5sBnL3QLOqMxvGMxeEWA23SCZJjHGOMc=";
+      hash = "sha256-WZsay4MwhC56aWJl4z+/ALmiUaUv636V+7j8hMnSC4k=";
     };
   };
 
