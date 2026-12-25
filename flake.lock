@@ -111,6 +111,23 @@
         "type": "github"
       }
     },
+    "craft-opencode": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798151831,
+        "narHash": "sha256-u9nt4G/6kkVLvvv3k+LVrTI/k+K34Xxl6mjBT4bvs5s=",
+        "owner": "gurinderu",
+        "repo": "craft",
+        "rev": "c52a502d56dc2b29109821ef18c4d11312eec954",
+        "type": "github"
+      },
+      "original": {
+        "owner": "gurinderu",
+        "ref": "opencode-plugin",
+        "repo": "craft",
+        "type": "github"
+      }
+    },
     "crate2nix": {
       "inputs": {
         "cachix": "cachix",
@@ -790,6 +807,7 @@
     "root": {
       "inputs": {
         "codex-cli-nix": "codex-cli-nix",
+        "craft-opencode": "craft-opencode",
         "home-manager": "home-manager",
         "homebrew-cask": "homebrew-cask",
         "homebrew-core": "homebrew-core",

@@ -72,6 +72,14 @@
     # Advance with `nix flake update opencode`.
     opencode.url = "github:anomalyco/opencode";
     opencode.inputs.nixpkgs.follows = "nixpkgs-unstable";
+    # craft-opencode: OpenCode plugin release branch of gurinderu/craft.
+    # hosts/cloud-vm/opencode.nix reads package.json's version from this input
+    # into opencode.json's plugin ref, so `nix flake update` (or
+    # `nix flake update craft-opencode`) bumps the plugin automatically.
+    craft-opencode = {
+      url = "github:gurinderu/craft/opencode-plugin";
+      flake = false;
+    };
     # system-manager (numtide): the root side of cloud-vm (systemConfigs.*,
     # hosts/cloud-vm/system), i.e. the systemd units standalone home-manager
     # cannot own. release-26.11 tracks our nixpkgs channel (main follows

@@ -664,6 +664,6 @@
     }
   },
   "plugins": [
-    "git+https://github.com/gurinderu/craft#opencode-v0.70.0"
+    "git+https://github.com/gurinderu/craft#opencode-v@@craft_opencode_version@@"
   ]
 }
