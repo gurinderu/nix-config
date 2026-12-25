@@ -5,8 +5,8 @@
 # can import it. Imported by hosts/cloud-vm/home.nix and, for the thinkpad,
 # hosts/thinkpad-x1-gen12/moshi-hook.nix.
 #
-# Activation also runs `moshi-hook install` for the claude, codex and
-# opencode targets and pins auto-update off (see
+# Activation also runs `moshi-hook install` for the claude, codex, opencode
+# and antigravity targets and pins auto-update off (see
 # home.activation.moshiHookAgents below). Still manual, once per host (needs a
 # token from the phone):
 #   moshi-hook pair --token <token from Moshi app>   # Settings -> Hooks
@@ -32,13 +32,16 @@
 # upstream hard-codes /usr/local/bin:/usr/bin:/bin, which hides nix-provided
 # tmux/zellij/git/claude from the daemon's multiplexer and session detection.
 {
+  inputs,
   pkgs,
   lib,
   config,
   ...
 }:
 let
-  moshi-hook = pkgs.callPackage ../../pkgs/moshi-hook { };
+  moshi-hook = pkgs.callPackage ../../pkgs/moshi-hook {
+    inherit (inputs) homebrew-moshi;
+  };
   # Upstream's state dir: $XDG_STATE_HOME/moshi on linux, Application
   # Support on darwin. `pair` writes host.json there and nothing else does.
   hostJson =
@@ -47,6 +50,7 @@ let
     else
       "${config.xdg.stateHome}/moshi/host.json";
   opencodeConfigDir = "${config.xdg.configHome}/opencode";
+  antigravityConfigDir = "${config.home.homeDirectory}/.gemini/config";
   path = lib.concatStringsSep ":" [
     "${config.home.profileDirectory}/bin"
     "/usr/local/bin"
@@ -67,10 +71,11 @@ in
       # and the moshi-visuals skill. OpenCode: plugins/moshi-hooks.ts and the
       # plugins/moshi-hooks-tui/ TUI plugin in ~/.config/opencode, nothing
       # in opencode.json (hand-managed, holds API keys; nix never owns it).
-      # The opencode install runs only where its config dir exists, as
-      # upstream's own default does, so a host without OpenCode gets no
-      # plugin; a fresh host picks it up on the first switch after
-      # opencode.json is written. Re-running is required anyway: every hook
+      # Antigravity: ~/.gemini/config/hooks.json.
+      # The opencode and antigravity installs run only where their config dirs
+      # exist, as upstream's own default does, so a host without those agents
+      # gets no hooks/plugins; a fresh host picks them up on the first switch
+      # after the config dir is created. Re-running is required anyway: every hook
       # command (and the plugins) embeds the binary's resolved /nix/store
       # path, so a package bump leaves them stale until `install` runs again.
       # Verified per target with a scratch HOME: idempotent (no duplicate
@@ -107,6 +112,11 @@ in
             if [ -d ${lib.escapeShellArg opencodeConfigDir} ]; then
               if ! run ${moshi-hook}/bin/moshi-hook install --target opencode </dev/null; then
                 echo "moshi-hook: 'install --target opencode' failed; OpenCode plugin not refreshed (continuing)" >&2
+              fi
+            fi
+            if [ -d ${lib.escapeShellArg antigravityConfigDir} ]; then
+              if ! run ${moshi-hook}/bin/moshi-hook install --target antigravity </dev/null; then
+                echo "moshi-hook: 'install --target antigravity' failed; Antigravity hooks not refreshed (continuing)" >&2
               fi
             fi
           '';

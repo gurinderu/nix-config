@@ -4,56 +4,66 @@
 # Live Activities, usage and remote approvals.
 #
 # REPACK of upstream's prebuilt release, not a source build: the Go source
-# (github.com/rjyo/moshi) is private, and rjyo/homebrew-moshi is only a tap
-# whose formula downloads these same CDN tarballs. Hashes are the ones in
-# upstream's checksums.txt (https://cdn.getmoshi.app/hook/v<ver>/checksums.txt),
-# converted to SRI; bump version + all four hashes together with ./update.sh
-# (upstream deletes old releases from the CDN, so keep this current).
+# (github.com/rjyo/moshi) is private, and rjyo/homebrew-moshi is a tap whose
+# generated Formula/moshi-hook.rb carries the version, CDN tarball URLs and
+# sha256 checksums for all four platforms. Parsing that formula straight from
+# the `homebrew-moshi` flake input keeps this package pinned in flake.lock and
+# lets `nix flake update` (or `nix flake update homebrew-moshi`) bump version
+# and hashes together (upstream deletes old releases from the CDN, so keeping
+# it current matters).
 #
-#   Linux:  a single statically linked Go binary (plus README/docs) at the
-#           archive root, hence sourceRoot = ".".
+#   Linux:  statically linked Go binaries (`moshi-hook`, optional
+#           `moshi-tunnel`) plus README/docs at the archive root, hence
+#           sourceRoot = ".".
 #   Darwin: the signed MoshiHook.app bundle the brew formula installs (it also
-#           carries `mata`, the simulator host). dontFixup is LOAD-BEARING on
-#           darwin: stripping would invalidate the code signature.
+#           carries `mata`, the simulator host, and optional `moshi-tunnel`).
+#           dontFixup is LOAD-BEARING on darwin: stripping would invalidate the
+#           code signature.
 #
 # Self-update (`moshi-hook update`, and the daemon's `auto-update auto`
-# default) cannot replace a /nix/store binary; bump this file instead and set
-# `moshi-hook set auto-update off` on the host.
+# default) cannot replace a /nix/store binary; bump via `nix flake update
+# homebrew-moshi` instead and set `moshi-hook set auto-update off` on the host.
 {
   lib,
   stdenvNoCC,
   fetchurl,
+  homebrew-moshi,
 }:
 let
-  version = "0.4.89";
-  sources = {
-    x86_64-linux = {
-      asset = "moshi-hook_Linux_x86_64.tar.gz";
-      hash = "sha256-50M1U8CvQjpx7JsOQkU0dbr08kWY1+t+sJon31iY5Mw=";
-    };
-    aarch64-linux = {
-      asset = "moshi-hook_Linux_arm64.tar.gz";
-      hash = "sha256-2tt3ZZ5w5ds8ANAwvmUxr/JgcYCfHtyew/EQzItYH8U=";
-    };
-    aarch64-darwin = {
-      asset = "moshi-hook-app_Darwin_arm64.tar.gz";
-      hash = "sha256-02iJK4Ce3dv0naCSHRgrTIH/AGRg3+0O/EbzI7sPxeg=";
-    };
-    x86_64-darwin = {
-      asset = "moshi-hook-app_Darwin_x86_64.tar.gz";
-      hash = "sha256-xIDseb40iN4LvG5FOQFqSqmQpLQyA5yJgp4Bg5Q7UXU=";
-    };
+  formulaPath = "${homebrew-moshi}/Formula/moshi-hook.rb";
+  formula = builtins.readFile formulaPath;
+
+  versionMatch = builtins.match ''.*version "([^"]+)".*'' formula;
+  version =
+    if versionMatch != null then
+      builtins.head versionMatch
+    else
+      throw "moshi-hook: could not parse version from ${formulaPath}";
+
+  assets = {
+    x86_64-linux = "moshi-hook_Linux_x86_64.tar.gz";
+    aarch64-linux = "moshi-hook_Linux_arm64.tar.gz";
+    aarch64-darwin = "moshi-hook-app_Darwin_arm64.tar.gz";
+    x86_64-darwin = "moshi-hook-app_Darwin_x86_64.tar.gz";
   };
+
   system = stdenvNoCC.hostPlatform.system;
-  src = sources.${system} or (throw "moshi-hook: no upstream release for ${system}");
+  asset = assets.${system} or (throw "moshi-hook: no upstream release for ${system}");
+
+  srcMatch = builtins.match ''.*url "([^"]*/${lib.escapeRegex asset})"[[:space:]]+sha256 "([0-9a-f]{64})".*'' formula;
+  url =
+    if srcMatch != null then
+      builtins.elemAt srcMatch 0
+    else
+      throw "moshi-hook: could not parse url/sha256 for ${asset} from ${formulaPath}";
+  sha256 = builtins.elemAt srcMatch 1;
 in
 stdenvNoCC.mkDerivation {
   pname = "moshi-hook";
   inherit version;
 
   src = fetchurl {
-    url = "https://cdn.getmoshi.app/hook/v${version}/${src.asset}";
-    inherit (src) hash;
+    inherit url sha256;
   };
 
   sourceRoot = ".";
@@ -73,10 +83,16 @@ stdenvNoCC.mkDerivation {
         if [ -e $out/Applications/MoshiHook.app/Contents/MacOS/mata ]; then
           ln -s $out/Applications/MoshiHook.app/Contents/MacOS/mata $out/bin/mata
         fi
+        if [ -e $out/Applications/MoshiHook.app/Contents/MacOS/moshi-tunnel ]; then
+          ln -s $out/Applications/MoshiHook.app/Contents/MacOS/moshi-tunnel $out/bin/moshi-tunnel
+        fi
       ''
     else
       ''
         install -Dm755 moshi-hook $out/bin/moshi-hook
+        if [ -e moshi-tunnel ]; then
+          install -Dm755 moshi-tunnel $out/bin/moshi-tunnel
+        fi
         mkdir -p $out/share/doc/moshi-hook
         cp -R README.md docs $out/share/doc/moshi-hook/
       ''
@@ -92,7 +108,7 @@ stdenvNoCC.mkDerivation {
     homepage = "https://getmoshi.app";
     license = lib.licenses.unfree;
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
-    platforms = builtins.attrNames sources;
+    platforms = builtins.attrNames assets;
     mainProgram = "moshi-hook";
   };
 }
