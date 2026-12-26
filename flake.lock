@@ -114,11 +114,11 @@
     "craft-opencode": {
       "flake": false,
       "locked": {
-        "lastModified": 1798151831,
-        "narHash": "sha256-u9nt4G/6kkVLvvv3k+LVrTI/k+K34Xxl6mjBT4bvs5s=",
+        "lastModified": 1798276731,
+        "narHash": "sha256-500i3AujUs0CElevO82dsKE0B1upcpXhl5rqTSDUDbA=",
         "owner": "gurinderu",
         "repo": "craft",
-        "rev": "c52a502d56dc2b29109821ef18c4d11312eec954",
+        "rev": "ab0aead7444e167d63ddf9d5198b8b829fd2e89e",
         "type": "github"
       },
       "original": {
